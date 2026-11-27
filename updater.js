@@ -196,6 +196,7 @@ async function applySoftwareUpdate(){
     el('updateModalMessage').textContent='בודק אם הגרסה החדשה כבר הופעלה…';
     const recovery=new URL('./index.html',location.href);
     recovery.searchParams.set('refresh',next);
+    recovery.searchParams.set('cachefix',String(Date.now()));
     location.replace(recovery.toString());
     return;
    }
