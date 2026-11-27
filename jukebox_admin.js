@@ -4,10 +4,11 @@ const JukeboxAdmin=(()=>{
  const $=id=>document.getElementById(id);
  const URL='https://srudevbrupqaemgrrhcg.supabase.co/functions/v1/jukebox-pos-owner';
  const KEY='sb_publishable_c4yDW12R7D3SZej11VNPpg_ZI_CiHC-';
- const errors={owner_required:'נדרש אימות בעלים מחדש בקופה.',owner_or_action_denied:'הפעולה אינה זמינה או אינה מורשית.',action_disabled:'הפעולה אינה זמינה.',invalid_payload:'הפרטים אינם תקינים.',jukebox_operation_failed:'פעולת הג׳וקבוקס נכשלה. נסה שוב.',jukebox_unavailable:'שרת הג׳וקבוקס אינו זמין כרגע.'};
+ const errors={employee_required:'נדרשת כניסת עובד פעילה לקופה.',owner_required:'הפעולה שמורה לבעלים בלבד.',owner_or_action_denied:'הפעולה אינה זמינה או אינה מורשית.',action_disabled:'הפעולה אינה זמינה.',invalid_payload:'הפרטים אינם תקינים.',jukebox_operation_failed:'פעולת הג׳וקבוקס נכשלה. נסה שוב.',jukebox_unavailable:'שרת הג׳וקבוקס אינו זמין כרגע.'};
  const labels={queued:'בתור',playing:'מתנגן',held:'מושהה',failed:'נכשל',completed:'הושלם',verified:'נוגן ואומת',cancelled:'בוטל',pending_approval:'דורש בדיקה · ללא חיוב',expired:'פג תוקף',active:'ממתין לבחירת שיר'};
  let initialized=false,epoch=0,busy=false,controller=null,snapshot=null,settingsDirty=false,pairTimer=null,opened=false,systemSettingsSession=false,quickSaleSession=false,searchGeneration=0,selectedCustomer=null,employeePerson='',apiKey='',advancedOpen=false,snapshotAt=0,queueTimes=new Map(),recoveredId=null,pendingSale=null,keyConfigured=false,keyImportPending=false,saleNotice='',issuedCode=null,polling=false,mutation=0,selectedQueueKey=null,queueSignature='',deviceSignature='',settingsSignature='',requests=new Set();
- function allowed(){const u=RemotePos.employee||{};return RemotePos.active===true&&RemotePos.authenticated===true&&u.active===true&&u.is_owner===true&&u.owner_terminal===true&&u.pin_login===true&&Number(RemotePos.session?.pos_valid_until)>Date.now();}
+ function allowed(){const u=RemotePos.employee||{};return RemotePos.active===true&&RemotePos.authenticated===true&&u.active===true&&u.pin_login===true&&Number(RemotePos.session?.pos_valid_until)>Date.now();}
+ function ownerAllowed(){const u=RemotePos.employee||{};return allowed()&&u.is_owner===true&&u.owner_terminal===true;}
  const onPage=()=>opened&&allowed()&&($('jukeboxPage')?.classList.contains('active')||(systemSettingsSession&&$('systemPage')?.classList.contains('active'))||(quickSaleSession&&$('posPage')?.classList.contains('active')&&$('jukeboxSaleDialog')?.open));
  function node(tag,text,cls){const x=document.createElement(tag);if(text!==undefined)x.textContent=String(text);if(cls)x.className=cls;return x;}
  function button(text,fn,kind='secondary',label=''){const b=node('button',text,'button '+kind);b.type='button';b.dataset.jbAction='';b.disabled=busy;if(label){b.setAttribute('aria-label',label);b.title=label;}b.addEventListener('click',fn);return b;}
@@ -25,7 +26,7 @@ const JukeboxAdmin=(()=>{
  function stopSearch(){clearTimeout(searchTimer);searchAbort?.abort();searchAbort=null;searchGeneration++;}
  function go(id){document.querySelector('.tab[data-page="'+id+'"]')?.click();}
  function keyStatus(){return keyImportPending?'ממתין לייבוא מהמכשיר המצומד.':keyConfigured?'מפתח מוגדר בענן · משותף לקופה ולטאבלט':'לא הוגדר מפתח בענן. אפשר לייבא מהטאבלט או להזין מפתח.';}
- function setAdvanced(open){advancedOpen=!!open;const d=$('jukeboxAdvanced');if(open&&!d.open)d.showModal();else if(!open&&d.open)d.close();$('jukeboxSystemSettingsOpen').setAttribute('aria-expanded',String(advancedOpen));if(open)$('jukeboxKeyStatus').textContent=keyStatus();}
+ function setAdvanced(open){if(open&&!ownerAllowed())return;advancedOpen=!!open;const d=$('jukeboxAdvanced');if(open&&!d.open)d.showModal();else if(!open&&d.open)d.close();$('jukeboxSystemSettingsOpen').setAttribute('aria-expanded',String(advancedOpen));if(open)$('jukeboxKeyStatus').textContent=keyStatus();}
  const pendingKey=()=> 'manara-jukebox-pending-v2025:'+String(RemotePos.session?.user?.id||'');
  function savePending(p){if(p){localStorage.setItem(pendingKey(),JSON.stringify(p));pendingSale=p;}else{localStorage.removeItem(pendingKey());pendingSale=null;}renderSale();}
  function loadPending(){try{pendingSale=JSON.parse(localStorage.getItem(pendingKey())||'null');}catch{pendingSale=null;}}
@@ -73,7 +74,7 @@ const JukeboxAdmin=(()=>{
    if(allowed()&&RemotePos.session?.user?.id===userId)connection(null);
   }finally{if(timeout!==null)clearTimeout(timeout);indicatorBusy=false;}
  }
- function syncVisibility(){if(!initialized)return;const ok=allowed();$('jukeboxOwnerEntry').classList.toggle('hidden',!ok);$('jukeboxSellBtn').classList.toggle('hidden',!ok);$('posChargeRow').classList.toggle('jukebox-owner-enabled',ok);$('jukeboxPage').classList.toggle('hidden',!ok);$('jukeboxSystemSettingsOpen').classList.toggle('hidden',!ok);
+ function syncVisibility(){if(!initialized)return;const ok=allowed();$('jukeboxOwnerEntry').classList.toggle('hidden',!ok);$('jukeboxSellBtn').classList.toggle('hidden',!ok);$('posChargeRow').classList.toggle('jukebox-owner-enabled',ok);$('jukeboxPage').classList.toggle('hidden',!ok);$('jukeboxSystemSettingsOpen').classList.toggle('hidden',!ownerAllowed());if(!ownerAllowed()&&advancedOpen)setAdvanced(false);
  $('jukeboxConnection').classList.toggle('hidden',!ok);
  if(ok)refreshRecordIndicator();else connection(null);
  if(!ok&&opened){const active=$('jukeboxPage').classList.contains('active');clear();if(active)go('posPage');}}
@@ -100,14 +101,14 @@ function openSaleDialog(){
 }
 function closeSaleDialog(){const dialog=$('jukeboxSaleDialog');if(dialog.open)dialog.close();}
 function openSystemSettings(){
- if(!initialized||!allowed()||!$('systemPage')?.classList.contains('active'))return;
+ if(!initialized||!ownerAllowed()||!$('systemPage')?.classList.contains('active'))return;
  if(opened&&!systemSettingsSession)clear();
  systemSettingsSession=true;opened=true;apiKey='';
  setAdvanced(true);
  refresh(true);
 }
  async function syncMaintenance(enabled,deviceId){
-  if(!allowed())throw Error('סנכרון תחזוקה בג׳וקבוקס דורש בעלים מחובר במסוף מורשה');
+  if(!ownerAllowed())throw Error('סנכרון תחזוקה בג׳וקבוקס דורש בעלים מחובר במסוף מורשה');
   RemotePos.assertShift();
   const token=enabled?RemotePos.maintenanceToken():null;
   if(RemotePos.session.expires_at-Date.now()<75000)await RemotePos.refreshSession();

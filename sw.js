@@ -1,8 +1,8 @@
-/* PUB Manara POS Web V2.0.40 — network-first, safe offline cache fallback.
+/* PUB Manara POS Web V2.0.41 — network-first, safe offline cache fallback.
    Do not clear IndexedDB or localStorage: they contain the original POS archive.
    Waiting workers activate only after explicit approval through the updater UI. */
-const CACHE='manara-pos-web-v2.0.40-jukebox';
-const PRECACHE=["./","./index.html","./share.html","./qrcode.min.js?v=2.0.40","./styles.css?v=2.0.40","./draft_guard.js?v=2.0.40","./report_widgets.js?v=2.0.40","./app.js?v=2.0.40","./updater.js?v=2.0.40","./db.js","./xlsx.js","./manifest.webmanifest?v=0.9.29","./assets/dark_wood_background.svg","./assets/main_logo.gif","./assets/billing_left_texture.gif","./assets/beer_icon.gif","./assets/app_icon_192.png?v=0.9.29","./assets/app_icon_512.png?v=0.9.29","./assets/app_icon_maskable_192.png?v=0.9.29","./assets/app_icon_maskable_512.png?v=0.9.29","./assets/rubik-variable.ttf","./legacy_db_import.js?v=2.0.40","./remote.js?v=2.0.40","./archive_admin.js?v=2.0.40","./backup_manager.js?v=2.0.40","./drive_backup.js?v=2.0.40","./jukebox_admin.js?v=2.0.40"];
+const CACHE='manara-pos-web-v2.0.41-jukebox';
+const PRECACHE=["./","./index.html","./share.html","./qrcode.min.js?v=2.0.41","./styles.css?v=2.0.41","./draft_guard.js?v=2.0.41","./report_widgets.js?v=2.0.41","./app.js?v=2.0.41","./updater.js?v=2.0.41","./db.js","./xlsx.js","./manifest.webmanifest?v=0.9.29","./assets/dark_wood_background.svg","./assets/main_logo.gif","./assets/billing_left_texture.gif","./assets/beer_icon.gif","./assets/app_icon_192.png?v=0.9.29","./assets/app_icon_512.png?v=0.9.29","./assets/app_icon_maskable_192.png?v=0.9.29","./assets/app_icon_maskable_512.png?v=0.9.29","./assets/rubik-variable.ttf","./legacy_db_import.js?v=2.0.41","./remote.js?v=2.0.41","./archive_admin.js?v=2.0.41","./backup_manager.js?v=2.0.41","./drive_backup.js?v=2.0.41","./jukebox_admin.js?v=2.0.41"];
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(PRECACHE)));
 });

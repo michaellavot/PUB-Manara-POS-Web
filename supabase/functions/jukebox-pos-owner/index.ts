@@ -12,7 +12,7 @@ const actions=new Set(["snapshot","configure","pair","hold","release","cancel","
 const cors={"Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Headers":"authorization,apikey,content-type","Access-Control-Allow-Methods":"POST,OPTIONS","Vary":"Origin","Cache-Control":"no-store"};
 const json=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json; charset=utf-8"}});
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-async function verifiedOwner(token){
+async function verifiedEmployee(token){
  const headers={apikey:POS_KEY,Authorization:"Bearer "+token,"Content-Type":"application/json"};
  const userResponse=await fetch(POS_URL+"/auth/v1/user",{headers,signal:AbortSignal.timeout(10000),redirect:"error"});
  if(!userResponse.ok)return null;
@@ -21,8 +21,8 @@ async function verifiedOwner(token){
  const profileResponse=await fetch(POS_URL+"/rest/v1/rpc/pos_session_profile",{method:"POST",headers,body:"{}",signal:AbortSignal.timeout(10000),redirect:"error"});
  if(!profileResponse.ok)return null;
  const profile=await profileResponse.json();
- if(profile.user_id!==user.id||profile.active!==true||profile.is_owner!==true||profile.owner_terminal!==true||profile.pin_login!==true||!(Date.parse(profile.valid_until)>Date.now()))return null;
- return user.id;
+ if(profile.user_id!==user.id||profile.active!==true||profile.pin_login!==true||!(Date.parse(profile.valid_until)>Date.now()))return null;
+ return {id:user.id,owner:profile.is_owner===true&&profile.owner_terminal===true};
 }
 Deno.serve(async req=>{
  if(req.headers.get("Origin")!==ORIGIN)return json({error:"origin_denied"},403);
@@ -31,14 +31,17 @@ Deno.serve(async req=>{
  const match=/^Bearer ([A-Za-z0-9._-]+)$/.exec(req.headers.get("Authorization")||"");
  if(!match||match[1].length>12000)return json({error:"owner_required"},401);
  try{
-  const owner=await verifiedOwner(match[1]);
-  if(!owner)return json({error:"owner_required"},403);
+  const employee=await verifiedEmployee(match[1]);
+  if(!employee)return json({error:"employee_required"},403);
   const raw=await req.text();
   if(raw.length>160000)return json({error:"invalid_payload"},413);
   let body;try{body=JSON.parse(raw);}catch{return json({error:"invalid_payload"},400);}
   if(!body||!actions.has(body.action))return json({error:"action_disabled"},403);
   const data=body.data??{};
   if(!data||Array.isArray(data)||typeof data!=="object")return json({error:"invalid_payload"},400);
+  // Employees receive a restricted SQL capability; advanced operations remain owner-only.
+  if(!employee.owner&&!new Set(["snapshot","configure","hold","release","cancel","retry"]).has(body.action))return json({error:"owner_required"},403);
+  if(!employee.owner&&body.action==="configure"&&!Object.keys(data).every(k=>["paused","player_enabled","background_command","background_seed","cancel_code_id"].includes(k)))return json({error:"owner_required"},403);
 
   // Verify maintenance against POS server before forwarding to Jukebox.
   // The owner browser never supplies its own trusted expiry or an is_test flag.
@@ -62,7 +65,7 @@ Deno.serve(async req=>{
    if(m.enabled&&mode.pending_live_sale===true)return json({error:"pending_live_jukebox_sale"},409);
    forwarded={maintenance_sync:{device_id:m.device_id,enabled:m.enabled,expires_at:m.enabled?mode.expires_at:null}};
   }
-  const result=await service.rpc("jukebox_pos_owner_v2019",{p_action:body.action,p_data:forwarded,p_pos_user:owner});
+  const result=await service.rpc(employee.owner?"jukebox_pos_owner_v2019":"jukebox_pos_staff_v2041",{p_action:body.action,p_data:forwarded,p_pos_user:employee.id});
   if(result.error){
    const code=result.error.code==="42501"?"owner_or_action_denied":result.error.code==="22P02"?"invalid_payload":"jukebox_operation_failed";
    return json({error:code},code==="owner_or_action_denied"?403:400);
