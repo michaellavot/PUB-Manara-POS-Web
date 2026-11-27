@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION='2.0.46';
+const APP_VERSION='2.0.47';
 const DEFAULT_PRODUCTS=[
  ['בירה 15',15],['בירה 10',10],['בירה 20',20],['בריזר',20],
  ['וודקה (ערבוב)',25],['ויסקי (ערבוב)',25],['ערק (ערבוב)',25],["ג'ין (ערבוב)",25],['טקילה (ערבוב)',25],
@@ -1478,10 +1478,7 @@ function renderModeControls(){
  button.classList.toggle('hidden',!owner);
  button.textContent=maintenance?'תחזוקה: פעיל':'תחזוקה: כבוי';
  button.setAttribute('aria-pressed',String(maintenance));
- el('modeBanner').classList.toggle('hidden',!maintenance||!RemotePos.authenticated);
- el('modeBanner').innerHTML=maintenance?'<span class="maintenance-banner-icon" aria-hidden="true">🛠️</span><span>מצב תחזוקה — אין חיובי אמת · העסקאות מסומנות D ואינן נכללות בדוחות העבודה</span>':'';
- el('modeBanner').classList.toggle('development-banner',maintenance);
- el('modeBanner').classList.remove('live-banner');
+ el('maintenanceStatusIcon').classList.toggle('hidden',!maintenance||!RemotePos.authenticated);
  el('cloudBackToTest').classList.add('hidden');
 }
 async function toggleTrialMode(){
