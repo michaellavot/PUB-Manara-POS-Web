@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION='2.0.44';
+const APP_VERSION='2.0.45';
 const DEFAULT_PRODUCTS=[
  ['בירה 15',15],['בירה 10',10],['בירה 20',20],['בריזר',20],
  ['וודקה (ערבוב)',25],['ויסקי (ערבוב)',25],['ערק (ערבוב)',25],["ג'ין (ערבוב)",25],['טקילה (ערבוב)',25],
@@ -153,8 +153,79 @@ function desktopCustomerKeydown(event){
   else if(options.classList.contains('hidden'))renderDesktopCustomerOptions();
  }else if(event.key==='Tab')closeDesktopCustomerOptions();
 }
-function openCustomerDialog(){el('customerDropdown').classList.remove('hidden');el('customerInput').setAttribute('aria-expanded','true');el('customerSearch').value='';renderCustomerResults();el('customerSearch').focus();}
-function closeCustomerDialog(restoreFocus=true){el('customerDropdown').classList.add('hidden');el('customerInput').setAttribute('aria-expanded','false');if(restoreFocus)el('customerInput').focus();}
+const customerKeyboardRows={
+ he:['קראטוןםפ','שדגכעיחלךף','זסבהנמצתץ'],
+ en:['qwertyuiop','asdfghjkl','zxcvbnm']
+};
+let customerKeyboardLanguage='he';
+function customerKeyboardEnabled(){return !desktopCustomerMode();}
+function syncCustomerKeyboardMode(){
+ const mobile=customerKeyboardEnabled(),input=el('customerSearch'),toggle=el('customerKeyboardToggle');
+ input.readOnly=mobile;
+ toggle.classList.toggle('hidden',!mobile);
+ if(!mobile)hideCustomerKeyboard();
+}
+function hideCustomerKeyboard(){
+ const board=el('customerVirtualKeyboard'),toggle=el('customerKeyboardToggle');
+ board.classList.add('hidden');
+ el('customerDropdown').classList.remove('customer-keyboard-open');
+ toggle.setAttribute('aria-pressed','false');
+ toggle.setAttribute('aria-label','פתח מקלדת');
+}
+function customerKeyboardWrite(key){
+ const input=el('customerSearch'),old=input.value;
+ if(key==='lang'){customerKeyboardLanguage=customerKeyboardLanguage==='he'?'en':'he';renderCustomerKeyboard();return;}
+ if(key==='clear')input.value='';
+ else if(key==='delete')input.value=Array.from(old).slice(0,-1).join('');
+ else input.value=old+(key==='space'?' ':key);
+ input.dispatchEvent(new Event('input',{bubbles:true}));
+}
+function renderCustomerKeyboard(){
+ const board=el('customerVirtualKeyboard');board.replaceChildren();
+ for(const chars of customerKeyboardRows[customerKeyboardLanguage]){
+  const row=document.createElement('div');row.className='customer-keyboard-row';
+  for(const char of chars){
+   const key=document.createElement('button');
+   key.type='button';key.className='customer-keyboard-key';key.textContent=char;key.setAttribute('aria-label',char);
+   key.addEventListener('click',()=>customerKeyboardWrite(char));row.append(key);
+  }
+  board.append(row);
+ }
+ const actions=document.createElement('div');actions.className='customer-keyboard-row customer-keyboard-actions';
+ for(const [command,label,aria,cls] of [
+  ['lang',customerKeyboardLanguage==='he'?'EN':'עברית','החלף שפה','lang'],
+  ['clear','נקה','נקה חיפוש','clear'],
+  ['space','רווח','רווח','space'],
+  ['delete','⌫','מחק תו','delete']
+ ]){
+  const button=document.createElement('button');button.type='button';
+  button.className='customer-keyboard-key customer-keyboard-'+cls;
+  button.textContent=label;button.setAttribute('aria-label',aria);
+  button.addEventListener('click',()=>customerKeyboardWrite(command));actions.append(button);
+ }
+ board.append(actions);
+}
+function toggleCustomerKeyboard(){
+ if(!customerKeyboardEnabled())return;
+ const board=el('customerVirtualKeyboard'),show=board.classList.contains('hidden');
+ if(show){renderCustomerKeyboard();board.classList.remove('hidden');}
+ else board.classList.add('hidden');
+ el('customerDropdown').classList.toggle('customer-keyboard-open',show);
+ el('customerKeyboardToggle').setAttribute('aria-pressed',String(show));
+ el('customerKeyboardToggle').setAttribute('aria-label',show?'סגור מקלדת':'פתח מקלדת');
+}
+function openCustomerDialog(){
+ const modal=el('customerDropdown'),input=el('customerSearch');
+ modal.classList.remove('hidden');el('customerInput').setAttribute('aria-expanded','true');
+ customerKeyboardLanguage='he';input.value='';hideCustomerKeyboard();syncCustomerKeyboardMode();
+ renderCustomerResults();
+ if(!customerKeyboardEnabled())input.focus();
+}
+function closeCustomerDialog(restoreFocus=true){
+ el('customerDropdown').classList.add('hidden');hideCustomerKeyboard();
+ el('customerInput').setAttribute('aria-expanded','false');
+ if(restoreFocus)el('customerInput').focus();
+}
 function toggleCustomerDropdown(){if(el('customerDropdown').classList.contains('hidden'))openCustomerDialog();else closeCustomerDialog();}
 function renderCustomerResults(){const search=norm(el('customerSearch').value);const results=state.customers.filter(c=>c.active&&customerNameMatches(c.name,search));const host=el('customerResults');host.replaceChildren();el('customerResultCount').textContent=results.length+' לקוחות';for(const c of results){const b=document.createElement('button');b.type='button';b.className='customer-result';b.setAttribute('aria-pressed',String(state.selectedCustomer?.id===c.id));b.innerHTML='<span></span><span aria-hidden="true">‹</span>';b.firstChild.textContent=c.name;b.onclick=()=>selectCustomer(c);host.append(b);}if(!results.length){const empty=document.createElement('div');empty.className='customer-results-empty';empty.textContent='לא נמצאו לקוחות מתאימים';host.append(empty);}}
 function selectCustomer(match){if(state.pendingOperation||DraftGuard.blocked){alert('יש לברר תחילה את מצב העסקה הקודמת.');return;}resetEmployeeCharge();state.selectedCustomer=match;renderCustomer();renderBill();closeDesktopCustomerOptions();if(!el('customerDropdown').classList.contains('hidden'))closeCustomerDialog();status('');}
@@ -899,6 +970,7 @@ function applyLayoutMode(mode){
  if(!LAYOUT_OPTIONS.includes(mode))mode='auto';
  document.body.dataset.layoutMode=mode;
  arrangeDesktopHeaderControls();
+ if(!el('customerDropdown').classList.contains('hidden'))syncCustomerKeyboardMode();
  document.querySelectorAll('[data-layout-choice]').forEach(btn=>{
   const active=btn.dataset.layoutChoice===mode;
   btn.setAttribute('aria-pressed',String(active));
@@ -988,7 +1060,7 @@ function events(){
    }
   }
  },true);
- window.addEventListener('resize',()=>{arrangeDesktopHeaderControls();refreshSystemLayoutChoice();});
+ window.addEventListener('resize',()=>{arrangeDesktopHeaderControls();refreshSystemLayoutChoice();if(!el('customerDropdown').classList.contains('hidden'))syncCustomerKeyboardMode();});
  window.addEventListener('beforeunload',event=>DraftGuard.beforeUnload(event));
  window.addEventListener('pagehide',()=>RemotePos.lockAdminOnPageHide());
  window.addEventListener('pageshow',event=>{if(event.persisted)location.reload();});
@@ -1030,7 +1102,7 @@ function events(){
  });
  document.addEventListener('pointerdown',event=>{
   if(!el('desktopCustomerSelect').contains(event.target))closeDesktopCustomerOptions();
- });on('customerDialogBackdrop','click',()=>closeCustomerDialog(false));on('customerDialogClose','click',()=>closeCustomerDialog());on('customerSearch','input',renderCustomerResults);on('customerSearch','keydown',e=>{if(e.key==='Enter'){const first=el('customerResults').querySelector('.customer-result');if(first)first.click();}else if(e.key==='ArrowDown'){e.preventDefault();el('customerResults').querySelector('.customer-result')?.focus();}});on('customerResults','keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const opts=[...el('customerResults').querySelectorAll('.customer-result')],i=opts.indexOf(document.activeElement);opts[(i+(e.key==='ArrowDown'?1:-1)+opts.length)%opts.length]?.focus();}});document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!el('deviceLayoutDialog').classList.contains('hidden'))closeLayoutDialog();else if(!el('navigationMenu').classList.contains('hidden'))closeNavigationMenu();else if(!el('employeePicker').classList.contains('hidden'))closeEmployeePicker();else if(!el('customerDropdown').classList.contains('hidden'))closeCustomerDialog();}});on('quickAddCustomerBtn','click',async()=>{const name=prompt('שם לקוח חדש');if(name!==null)await addCustomer(name);});on('resetCustomerBtn','click',()=>{if(state.pendingOperation||DraftGuard.blocked){alert('יש לברר תחילה את מצב העסקה הקודמת.');return;}if(state.cart.length&&!confirm('ניקוי לקוח יבטל את החיוב הנוכחי. להמשיך?'))return;state.selectedCustomer=null;state.cart=[];state.cartHistory=[];state.selectedRow=-1;renderCustomer();renderBill();closeDesktopCustomerOptions();closeCustomerDialog();});on('removeSelectedBtn','click',removeSelected);on('undoBtn','click',undoLast);on('clearBtn','click',clearBill);on('chargeBtn','click',()=>completeSale(false));on('chargeBtn','animationend',e=>{if(e.target===el('chargeBtn'))el('chargeBtn').classList.remove('charge-success');});on('refundBtn','click',()=>completeSale(true));on('customerForm','submit',async e=>{e.preventDefault();await addCustomer(new FormData(e.target).get('name'),false);e.target.reset();});on('productForm','submit',productSubmit);
+ });on('customerDialogBackdrop','click',()=>closeCustomerDialog(false));on('customerDialogClose','click',()=>closeCustomerDialog());on('customerKeyboardToggle','click',toggleCustomerKeyboard);on('customerSearch','input',renderCustomerResults);on('customerSearch','keydown',e=>{if(e.key==='Enter'){const first=el('customerResults').querySelector('.customer-result');if(first)first.click();}else if(e.key==='ArrowDown'){e.preventDefault();el('customerResults').querySelector('.customer-result')?.focus();}});on('customerResults','keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const opts=[...el('customerResults').querySelectorAll('.customer-result')],i=opts.indexOf(document.activeElement);opts[(i+(e.key==='ArrowDown'?1:-1)+opts.length)%opts.length]?.focus();}});document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!el('deviceLayoutDialog').classList.contains('hidden'))closeLayoutDialog();else if(!el('navigationMenu').classList.contains('hidden'))closeNavigationMenu();else if(!el('employeePicker').classList.contains('hidden'))closeEmployeePicker();else if(!el('customerDropdown').classList.contains('hidden'))closeCustomerDialog();}});on('quickAddCustomerBtn','click',async()=>{const name=prompt('שם לקוח חדש');if(name!==null)await addCustomer(name);});on('resetCustomerBtn','click',()=>{if(state.pendingOperation||DraftGuard.blocked){alert('יש לברר תחילה את מצב העסקה הקודמת.');return;}if(state.cart.length&&!confirm('ניקוי לקוח יבטל את החיוב הנוכחי. להמשיך?'))return;state.selectedCustomer=null;state.cart=[];state.cartHistory=[];state.selectedRow=-1;renderCustomer();renderBill();closeDesktopCustomerOptions();closeCustomerDialog();});on('removeSelectedBtn','click',removeSelected);on('undoBtn','click',undoLast);on('clearBtn','click',clearBill);on('chargeBtn','click',()=>completeSale(false));on('chargeBtn','animationend',e=>{if(e.target===el('chargeBtn'))el('chargeBtn').classList.remove('charge-success');});on('refundBtn','click',()=>completeSale(true));on('customerForm','submit',async e=>{e.preventDefault();await addCustomer(new FormData(e.target).get('name'),false);e.target.reset();});on('productForm','submit',productSubmit);
  on('productCategoryButton','click',toggleProductCategoryOptions);
  on('productCategoryButton','keydown',productCategoryKeydown);
  on('productCategoryOptions','keydown',productCategoryKeydown);

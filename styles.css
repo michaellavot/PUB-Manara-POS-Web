@@ -1896,3 +1896,19 @@ body:not(.desktop-hero-controls) #fullscreenToggleBtn{display:none!important}
 dialog#archiveManagerModal{position:fixed;inset:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;box-sizing:border-box;border:0;padding:clamp(10px,3vw,35px);background:transparent;color:inherit}
 dialog#archiveManagerModal:not([open]){display:none!important}
 dialog#archiveManagerModal::backdrop{background:rgba(2,6,9,.68)}
+
+/* Mobile/tablet customer picker: optional POS-styled keyboard, no native IME. */
+.customer-dialog-header-actions{display:flex;align-items:center;gap:7px}
+.customer-keyboard-toggle{display:grid;place-items:center;padding:0;color:#f4d8ae}
+.customer-keyboard-toggle[aria-pressed="true"]{background:#694626;border-color:#d5a56d}
+.customer-virtual-keyboard{flex:0 0 auto;display:flex;flex-direction:column;gap:5px;padding:10px 10px 8px;margin:0 12px 9px;border-radius:12px;border:1px solid #8c6842;background:linear-gradient(150deg,#2a3337,#111d23);box-shadow:inset 0 1px 0 #d0a67522}
+.customer-keyboard-row{display:flex;justify-content:center;gap:4px;direction:ltr;min-width:0}
+.customer-keyboard-key{min-width:0;flex:1 1 0;height:clamp(31px,5.3dvh,42px);padding:0;border:1px solid #a0784d;border-radius:8px;background:linear-gradient(160deg,#503a27,#2f2924);color:#ffe4bd;font-size:clamp(12px,2.5vw,19px);font-weight:700;touch-action:manipulation;cursor:pointer}
+.customer-keyboard-key:active{background:#966338;transform:scale(.96)}
+.customer-keyboard-actions{gap:6px;direction:rtl}
+.customer-keyboard-actions .customer-keyboard-key{font-size:clamp(12px,2.4vw,15px);background:linear-gradient(#343b3b,#232c30)}
+.customer-keyboard-actions .customer-keyboard-space{flex:2.4}
+.customer-keyboard-actions .customer-keyboard-lang{flex:1.1;color:#ffdb99;border-color:#cb9865}
+.customer-dialog.customer-keyboard-open .customer-dialog-panel{height:min(90dvh,720px)}
+.customer-dialog.customer-keyboard-open .customer-dialog-results{flex:1 1 auto;min-height:60px;max-height:none;overflow-y:auto}
+@media(max-width:730px){.customer-dialog.customer-keyboard-open .customer-dialog-heading{padding:9px 14px 7px}.customer-dialog.customer-keyboard-open .customer-dialog-search{margin:9px 14px 6px}.customer-dialog.customer-keyboard-open .customer-dialog-meta{padding:0 14px 4px}.customer-dialog.customer-keyboard-open .customer-picker-actions{padding:7px 12px}}

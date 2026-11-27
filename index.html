@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.webmanifest?v=0.9.29">
   <link rel="icon" href="assets/app_icon_192.png?v=0.9.29">
   <link rel="apple-touch-icon" href="assets/app_icon_192.png?v=0.9.29">
-  <link rel="stylesheet" href="styles.css?v=2.0.44">
+  <link rel="stylesheet" href="styles.css?v=2.0.45">
 <style id="startupScreenCriticalStyle">
 /* Startup must be usable before styles.css and scripts have loaded. */
 #startupScreen{
@@ -257,10 +257,10 @@
     <div class="system-layout-controls"><button id="fullscreenToggleBtn" class="button secondary system-fullscreen-toggle" type="button" aria-pressed="false" aria-label="כניסה למסך מלא">⛶ מסך מלא</button><button id="deviceLayoutBtn" class="button secondary system-settings-tile system-layout-choice" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="deviceLayoutDialog">אוטומטי</button></div>
     <button id="shareAppQrBtn" class="button secondary system-settings-tile" type="button">▦ שיתוף QR</button>
     <div class="system-version-tile" role="group" aria-label="גרסה ובדיקת עדכונים">
-     <span id="installedVersion" class="system-version-text">V2.0.44</span>
+     <span id="installedVersion" class="system-version-text">V2.0.45</span>
      <button id="checkUpdatesBtn" class="button system-update-icon" data-update-state="unknown" type="button" title="בדוק עדכונים" aria-label="בדוק עדכונים">⟳</button>
      <small id="updateStatus" class="system-visually-hidden" role="status">עדיין לא אומתה גרסה</small>
-     <small id="versionLabel" class="system-visually-hidden">V2.0.44</small>
+     <small id="versionLabel" class="system-visually-hidden">V2.0.45</small>
      <button id="updateBadge" class="update-badge hidden system-visually-hidden" type="button" aria-label="עדכון תוכנה זמין">↓ עדכון זמין <span id="updateBadgeVersion"></span></button>
     </div>
    </div>
@@ -428,7 +428,7 @@
     </main>
   </div>
 
-  <!-- V2.0.44: shared Jukebox sale workflow outside the player dashboard. -->
+  <!-- V2.0.45: shared Jukebox sale workflow outside the player dashboard. -->
   <dialog id="jukeboxSaleDialog" class="panel jukebox-sale-dialog jukebox-quick-dialog" aria-label="לקוח וחיוב בג׳וקבוקס" dir="rtl">
 <div class="jukebox-quick-head"><button id="jukeboxQuickClose" type="button" class="button secondary jukebox-quick-close" aria-label="סגור חלונית חיוב ג׳וקבוקס" title="סגור">✕</button></div>
 <section class="panel jukebox-panel jukebox-sale-panel">
@@ -621,7 +621,7 @@
       </div>
     </div>
   </div>
-  <div id="customerDropdown" class="customer-dialog hidden" role="dialog" aria-modal="true" aria-labelledby="customerPickerTitle" dir="rtl"><div class="customer-dialog-backdrop" id="customerDialogBackdrop"></div><div class="customer-dialog-panel"><div class="customer-dialog-heading"><h2 id="customerPickerTitle">בחירת לקוח</h2><button id="customerDialogClose" class="customer-dialog-close" type="button" aria-label="סגור">×</button></div><div class="customer-dialog-search"><input id="customerSearch" class="field" type="search" placeholder="חיפוש לקוח..." autocomplete="off"></div><div class="customer-dialog-meta" id="customerResultCount"></div><div id="customerResults" class="customer-dialog-results" aria-label="רשימת לקוחות"></div><div class="customer-picker-actions"><button id="quickAddCustomerBtn" class="button ghost" type="button">+ לקוח</button><button id="resetCustomerBtn" class="button ghost" type="button">נקה לקוח</button></div></div></div>
+  <div id="customerDropdown" class="customer-dialog hidden" role="dialog" aria-modal="true" aria-labelledby="customerPickerTitle" dir="rtl"><div class="customer-dialog-backdrop" id="customerDialogBackdrop"></div><div class="customer-dialog-panel"><div class="customer-dialog-heading"><h2 id="customerPickerTitle">בחירת לקוח</h2><div class="customer-dialog-header-actions"><button id="customerKeyboardToggle" class="customer-dialog-close customer-keyboard-toggle hidden" type="button" aria-label="פתח מקלדת" aria-pressed="false" title="מקלדת"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M10 13h.01M14 13h.01M18 13h.01M7 16h10"/></svg></button><button id="customerDialogClose" class="customer-dialog-close" type="button" aria-label="סגור">×</button></div></div><div class="customer-dialog-search"><input id="customerSearch" class="field" type="search" placeholder="חיפוש לקוח..." autocomplete="off" enterkeyhint="search"></div><div id="customerVirtualKeyboard" class="customer-virtual-keyboard hidden" role="group" aria-label="מקלדת חיפוש לקוחות"></div><div class="customer-dialog-meta" id="customerResultCount"></div><div id="customerResults" class="customer-dialog-results" aria-label="רשימת לקוחות"></div><div class="customer-picker-actions"><button id="quickAddCustomerBtn" class="button ghost" type="button">+ לקוח</button><button id="resetCustomerBtn" class="button ghost" type="button">נקה לקוח</button></div></div></div>
   <div id="navigationMenu" class="employee-picker-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="navigationMenuTitle" dir="rtl">
     <div id="navigationMenuBackdrop" class="employee-picker-backdrop"></div>
     <div class="employee-picker-panel navigation-menu-panel">
@@ -766,12 +766,12 @@
       <p id="driveRestoreProofMessage" class="small-note" role="status"></p>
     </div>
   </div>
-  <script src="db.js"></script><script src="remote.js?v=2.0.44"></script><script src="xlsx.js"></script><script src="updater.js?v=2.0.44"></script><script src="archive_admin.js?v=2.0.44"></script><script src="legacy_db_import.js?v=2.0.44"></script>
-<script src="backup_manager.js?v=2.0.44"></script>
-<script src="drive_backup.js?v=2.0.44"></script>
-<script src="qrcode.min.js?v=2.0.44"></script>
-<script src="draft_guard.js?v=2.0.44"></script>
-<script src="report_widgets.js?v=2.0.44"></script>
-<script src="jukebox_admin.js?v=2.0.44"></script>
-<script src="app.js?v=2.0.44"></script>
+  <script src="db.js"></script><script src="remote.js?v=2.0.45"></script><script src="xlsx.js"></script><script src="updater.js?v=2.0.45"></script><script src="archive_admin.js?v=2.0.45"></script><script src="legacy_db_import.js?v=2.0.45"></script>
+<script src="backup_manager.js?v=2.0.45"></script>
+<script src="drive_backup.js?v=2.0.45"></script>
+<script src="qrcode.min.js?v=2.0.45"></script>
+<script src="draft_guard.js?v=2.0.45"></script>
+<script src="report_widgets.js?v=2.0.45"></script>
+<script src="jukebox_admin.js?v=2.0.45"></script>
+<script src="app.js?v=2.0.45"></script>
 </body></html>
