@@ -1891,3 +1891,8 @@ body.mobile-nav-compact #globalControlStrip #cloudUserBar > #navigationGearBtn{
 #systemPage .system-fullscreen-toggle:hover,#systemPage .system-fullscreen-toggle:focus-visible{border-color:#d5ad75;background:#303c43;outline:2px solid #bd8953;outline-offset:1px}
 body:not(.desktop-hero-controls) #fullscreenToggleBtn{display:none!important}
 @media(max-width:650px){#systemPage .system-layout-controls #deviceLayoutBtn{min-height:56px}}
+
+/* Archive editor in native dialog top layer above the system settings modal. */
+dialog#archiveManagerModal{position:fixed;inset:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;box-sizing:border-box;border:0;padding:clamp(10px,3vw,35px);background:transparent;color:inherit}
+dialog#archiveManagerModal:not([open]){display:none!important}
+dialog#archiveManagerModal::backdrop{background:rgba(2,6,9,.68)}

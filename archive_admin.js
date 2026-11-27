@@ -181,15 +181,17 @@ const ArchiveAdmin=(()=>{
   };
   reader.readAsArrayBuffer(file.slice(0,32));
  }
- function close(){state.open=false;$('archiveManagerModal').classList.add('hidden');}
+ let returnFocus=null;
+ function close(){const modal=$('archiveManagerModal');state.open=false;if(modal.open)modal.close();modal.classList.add('hidden');if(returnFocus?.isConnected)returnFocus.focus();returnFocus=null;}
  async function open(){
   if(!RemotePos.active||!RemotePos.authenticated)throw new Error('יש להתחבר לפני פתיחת הארכיון');
-  $('archiveManagerModal').classList.remove('hidden');state.open=true;
+  const modal=$('archiveManagerModal');if(modal.open)return;returnFocus=document.activeElement;modal.classList.remove('hidden');try{modal.showModal();}catch(e){modal.classList.add('hidden');returnFocus=null;throw e;}state.open=true;$('archiveAdminClose').focus();
   try{await loadAllPages();}catch(e){showMessage('לא ניתן לפתוח ניהול ארכיון: '+e.message,'error');}
  }
  function init(){
   $('archiveManageBtn').addEventListener('click',()=>open().catch(e=>alert(e.message)));
   $('archiveAdminClose').addEventListener('click',close);
+  $('archiveManagerModal').addEventListener('cancel',e=>{e.preventDefault();close();});
   $('archiveAdminBackdrop').addEventListener('click',close);
   $('archiveRefreshBtn').addEventListener('click',()=>loadAllPages().catch(e=>showMessage(e.message,'error')));
   $('archiveLoadMoreBtn').addEventListener('click',()=>loadMore().catch(e=>showMessage(e.message,'error')));
@@ -198,7 +200,7 @@ const ArchiveAdmin=(()=>{
   $('archiveCancelEdit').addEventListener('click',()=>$('archiveEditForm').classList.add('hidden'));
   $('archiveAuditBtn').addEventListener('click',()=>showAudit().catch(e=>showMessage(e.message,'error')));
   $('archiveDbFile').addEventListener('change',e=>inspectDb(e.target.files[0]));
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&state.open)close();});
+
  }
  return {init,close,open};
 })();
