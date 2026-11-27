@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION='2.0.41';
+const APP_VERSION='2.0.42';
 const DEFAULT_PRODUCTS=[
  ['בירה 15',15],['בירה 10',10],['בירה 20',20],['בריזר',20],
  ['וודקה (ערבוב)',25],['ויסקי (ערבוב)',25],['ערק (ערבוב)',25],["ג'ין (ערבוב)",25],['טקילה (ערבוב)',25],
@@ -874,6 +874,27 @@ function arrangeDesktopHeaderControls(){
  document.body.classList.toggle('mobile-nav-compact',phone);
  if(!phone)closeMobileNavigation(false);
 }
+
+function syncFullscreenControl(){
+ const btn=el('fullscreenToggleBtn');if(!btn)return;
+ const active=Boolean(document.fullscreenElement);
+ btn.textContent=active?'⛶ יציאה ממסך מלא':'⛶ מסך מלא';
+ btn.setAttribute('aria-pressed',String(active));
+ btn.setAttribute('aria-label',active?'יציאה ממסך מלא':'כניסה למסך מלא');
+ btn.title=active?'צא ממסך מלא':'הפעל מסך מלא';
+}
+async function toggleDesktopFullscreen(){
+ if(!document.fullscreenElement&&!document.body.classList.contains('desktop-hero-controls'))return;
+ const btn=el('fullscreenToggleBtn');if(!btn||btn.disabled)return;
+ btn.disabled=true;
+ try{
+  if(document.fullscreenElement)await document.exitFullscreen();
+  else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();
+  else btn.title='הדפדפן אינו תומך במסך מלא';
+ }catch(error){console.warn('שינוי מצב מסך מלא נכשל',error);btn.title='הדפדפן חסם מעבר למסך מלא';}
+ finally{btn.disabled=false;syncFullscreenControl();}
+}
+
 function applyLayoutMode(mode){
  if(!LAYOUT_OPTIONS.includes(mode))mode='auto';
  document.body.dataset.layoutMode=mode;
@@ -981,7 +1002,7 @@ function events(){
  });
  on('systemAdvancedClose','click',()=>el('newSystemDashboard').close());
  on('jukeboxSystemSettingsOpen','click',()=>JukeboxAdmin.openSystemSettings());
- on('deviceLayoutBtn','click',openLayoutDialog);on('deviceLayoutClose','click',closeLayoutDialog);on('deviceLayoutBackdrop','click',closeLayoutDialog);for(const btn of document.querySelectorAll('[data-layout-choice]'))btn.addEventListener('click',()=>saveLayoutMode(btn.dataset.layoutChoice));for(const b of document.querySelectorAll('.tab'))b.onclick=()=>{if(b.dataset.page==='jukeboxPage'&&!JukeboxAdmin.allowed())return;closeMobileNavigation(false);document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t===b));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===b.dataset.page));if(b.dataset.page==='reportsPage'&&RemotePos.active){renderReport();renderEmployeeChargeReport();}if(b.dataset.page==='systemPage'&&RemotePos.active&&RemotePos.employee?.owner_terminal===true){BackupManager.refresh();DriveBackup.refresh(true);}el('globalControlStrip').classList.toggle('not-pos-page',b.dataset.page!=='posPage');JukeboxAdmin.onNavigation(b.dataset.page);};on('navigationGearBtn','click',openNavigationMenu);
+ on('fullscreenToggleBtn','click',toggleDesktopFullscreen);document.addEventListener('fullscreenchange',syncFullscreenControl);syncFullscreenControl();on('deviceLayoutBtn','click',openLayoutDialog);on('deviceLayoutClose','click',closeLayoutDialog);on('deviceLayoutBackdrop','click',closeLayoutDialog);for(const btn of document.querySelectorAll('[data-layout-choice]'))btn.addEventListener('click',()=>saveLayoutMode(btn.dataset.layoutChoice));for(const b of document.querySelectorAll('.tab'))b.onclick=()=>{if(b.dataset.page==='jukeboxPage'&&!JukeboxAdmin.allowed())return;closeMobileNavigation(false);document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t===b));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===b.dataset.page));if(b.dataset.page==='reportsPage'&&RemotePos.active){renderReport();renderEmployeeChargeReport();}if(b.dataset.page==='systemPage'&&RemotePos.active&&RemotePos.employee?.owner_terminal===true){BackupManager.refresh();DriveBackup.refresh(true);}el('globalControlStrip').classList.toggle('not-pos-page',b.dataset.page!=='posPage');JukeboxAdmin.onNavigation(b.dataset.page);};on('navigationGearBtn','click',openNavigationMenu);
  on('mobileNavTrigger','click',toggleMobileNavigation);
  on('mobileNavPos','click',()=>{closeMobileNavigation(false);if(RemotePos.active&&RemotePos.authenticated)document.querySelector('.tab[data-page="posPage"]')?.click();});
  on('mobileNavJukebox','click',()=>{if(!JukeboxAdmin.allowed())return;closeMobileNavigation(false);el('jukeboxOpenBtn').click();});

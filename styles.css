@@ -1883,3 +1883,11 @@ body.mobile-nav-compact #globalControlStrip #cloudUserBar > #jukeboxOwnerEntry,
 body.mobile-nav-compact #globalControlStrip #cloudUserBar > #navigationGearBtn{
  display:none!important;
 }
+
+/* Desktop fullscreen control directly above the display mode selector. */
+#systemPage .system-layout-controls{display:flex;flex-direction:column;gap:5px;min-width:0}
+#systemPage .system-layout-controls #deviceLayoutBtn{width:100%;flex:1;min-height:64px}
+#systemPage .system-fullscreen-toggle{align-self:stretch;width:100%;min-height:30px;margin:0;padding:4px 8px;border:1px solid #826448;border-radius:8px;background:linear-gradient(140deg,#24323a,#151f25);color:#e8c99d;font-size:12px;font-weight:650;cursor:pointer}
+#systemPage .system-fullscreen-toggle:hover,#systemPage .system-fullscreen-toggle:focus-visible{border-color:#d5ad75;background:#303c43;outline:2px solid #bd8953;outline-offset:1px}
+body:not(.desktop-hero-controls) #fullscreenToggleBtn{display:none!important}
+@media(max-width:650px){#systemPage .system-layout-controls #deviceLayoutBtn{min-height:56px}}
