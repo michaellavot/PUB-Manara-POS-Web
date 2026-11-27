@@ -1912,3 +1912,8 @@ dialog#archiveManagerModal::backdrop{background:rgba(2,6,9,.68)}
 .customer-dialog.customer-keyboard-open .customer-dialog-panel{height:min(90dvh,720px)}
 .customer-dialog.customer-keyboard-open .customer-dialog-results{flex:1 1 auto;min-height:60px;max-height:none;overflow-y:auto}
 @media(max-width:730px){.customer-dialog.customer-keyboard-open .customer-dialog-heading{padding:9px 14px 7px}.customer-dialog.customer-keyboard-open .customer-dialog-search{margin:9px 14px 6px}.customer-dialog.customer-keyboard-open .customer-dialog-meta{padding:0 14px 4px}.customer-dialog.customer-keyboard-open .customer-picker-actions{padding:7px 12px}}
+
+/* V2.0.46: reusable two-language virtual keyboard on POS Jukebox music search. */
+#jukeboxMusicKeyboard{margin:8px 0;max-width:100%;min-width:0}
+#jukeboxPage .jukebox-search-form #jukeboxMusicKeyboard:not(.hidden){display:flex}
+#jukeboxPage .jukebox-background-panel .customer-keyboard-key{touch-action:manipulation}
