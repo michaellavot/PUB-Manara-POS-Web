@@ -268,6 +268,8 @@ function openSystemSettings(){
  function hideMusicKeyboard(){const board=$('jukeboxMusicKeyboard');board.classList.add('hidden');board.setAttribute('aria-hidden','true');}
  function renderMusicKeyboard(){
   const board=$('jukeboxMusicKeyboard');board.replaceChildren();
+  const closeRow=document.createElement('div');closeRow.className='music-keyboard-head';
+  const closeButton=document.createElement('button');closeButton.type='button';closeButton.className='music-keyboard-close';closeButton.textContent='×';closeButton.setAttribute('aria-label','סגור מקלדת');closeButton.addEventListener('click',hideMusicKeyboard);closeRow.append(closeButton);board.append(closeRow);
   for(const chars of musicKeyboardRows[musicKeyboardLang]){
    const row=document.createElement('div');row.className='customer-keyboard-row';
    for(const char of chars){const key=document.createElement('button');key.type='button';key.className='customer-keyboard-key';key.textContent=char;key.addEventListener('click',()=>writeMusicKey(char));row.append(key);}
