@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION='2.0.49';
+const APP_VERSION='2.0.50';
 const DEFAULT_PRODUCTS=[
  ['בירה 15',15],['בירה 10',10],['בירה 20',20],['בריזר',20],
  ['וודקה (ערבוב)',25],['ויסקי (ערבוב)',25],['ערק (ערבוב)',25],["ג'ין (ערבוב)",25],['טקילה (ערבוב)',25],
@@ -330,6 +330,7 @@ let stagedProductCategory=null;
 function productCategoryNames(){
  const names=new Map();
  for(const item of state.products){
+  if(item.isSpecial)continue;
   const category=String(item.category||'').normalize('NFKC').replace(/\s+/g,' ').trim();
   const key=norm(category);
   if(key&&!names.has(key))names.set(key,category);
@@ -339,7 +340,7 @@ function productCategoryNames(){
 // Dropdown entries are active-category names only; inactive categories stay in
 // productCategoryNames() for duplicate validation and historical preservation.
 function activeProductCategoryNames(){
- const activeKeys=new Set(state.products.filter(p=>p.active===true).map(p=>norm(p.category)));
+ const activeKeys=new Set(state.products.filter(p=>p.active===true&&!p.isSpecial).map(p=>norm(p.category)));
  return productCategoryNames().filter(name=>activeKeys.has(norm(name)));
 }
 function renderProductCategoryOptions(preferred=null){
