@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION='2.0.51';
+const APP_VERSION='2.0.52';
 const DEFAULT_PRODUCTS=[
  ['בירה 15',15],['בירה 10',10],['בירה 20',20],['בריזר',20],
  ['וודקה (ערבוב)',25],['ויסקי (ערבוב)',25],['ערק (ערבוב)',25],["ג'ין (ערבוב)",25],['טקילה (ערבוב)',25],
@@ -244,14 +244,26 @@ function renderSpecialButton(){
  b.classList.toggle('hidden',!enabled);b.textContent=config.name||'ספיישל';b.title=config.name||'ספיישל';
  if(!enabled&&state.category===SPECIAL_CATEGORY_KEY)state.category=null;
 }
-function specialAllowed(){return ['create_products','change_prices','toggle_products'].every(canManage);}
+function specialAllowed(){return canManage('manage_specials');}
 function openSpecialDialog(){
- if(!specialAllowed()){status('ניהול ספיישל מחייב הרשאות מוצרים, מחירים והפעלה','error');return;}
+ if(!specialAllowed()){status('אין הרשאה לניהול ספיישלים','error');return;}
  const c=currentSpecial();specialDraft={enabled:c.enabled===true,name:c.name||'ספיישל',items:(c.items||[]).map(x=>({...x}))};
  el('specialEnabled').checked=specialDraft.enabled;el('specialName').value=specialDraft.name;el('specialMessage').textContent='';
  renderSpecialRows();el('specialDialog').showModal();
 }
-function closeSpecialDialog(){if(el('specialDialog').open)el('specialDialog').close();specialDraft=null;}
+function closeSpecialDialog(){if(el('specialDialog').open)el('specialDialog').close();specialDraft=null;el('specialForm').reset();el('specialRows').replaceChildren();el('specialMessage').textContent='';}
+async function disableSpecialNow(){
+ if(!specialDraft||!specialAllowed())return;
+ const toggle=el('specialEnabled'),button=el('specialSave'),message=el('specialMessage');
+ toggle.disabled=true;button.disabled=true;message.textContent='מכבה את הספיישל בכל הקופות…';
+ try{
+  const saved=currentSpecial();
+  await RemotePos.saveSpecial({enabled:false,name:saved.name||'ספיישל',items:(saved.items||[]).map(x=>({id:x.id,type:x.type,price:Number(x.price)}))});
+  state.products=RemotePos.products.slice().sort((a,b)=>a.category.localeCompare(b.category,'he')||a.type.localeCompare(b.type,'he'));
+  renderProducts();renderManage();closeSpecialDialog();status('הספיישל כובה והחלון אופס','success');
+ }catch(error){toggle.checked=true;message.textContent='הכיבוי נכשל: '+(error?.message||String(error));status(message.textContent,'error');}
+ finally{toggle.disabled=false;button.disabled=false;}
+}
 function addSpecialType(){if(!specialDraft)return;if(specialDraft.items.length>=30){el('specialMessage').textContent='עד 30 סוגים';return;}
  specialDraft.items.push({id:null,type:'',price:''});renderSpecialRows();el('specialRows').lastElementChild?.querySelector('input')?.focus();}
 function renderSpecialRows(){
@@ -484,7 +496,7 @@ function renderCatalogSelection(){
  el('catalogSelectAllLabel').classList.toggle('hidden',!bulkOpen);
  el('catalogSelectionCount').classList.toggle('hidden',!bulkOpen);
 }
-const POS_STAFF_PERMISSIONS=['create_products','change_prices','toggle_products','create_customers','toggle_customers','full_reports','share_customer_qr','manage_system'];
+const POS_STAFF_PERMISSIONS=['create_products','change_prices','toggle_products','manage_specials','create_customers','toggle_customers','full_reports','share_customer_qr','manage_system'];
 function canViewFullReports(){return RemotePos.active&&RemotePos.authenticated===true&&(RemotePos.employee?.owner_terminal===true||RemotePos.employee?.is_owner===true||RemotePos.employee?.permissions?.full_reports===true);}
 function assertFullReportAccess(){if(!canViewFullReports())throw new Error('ייצוא ודוחות מלאים מחייבים הרשאה מתאימה');}
 function canManage(permission){return RemotePos.active&&RemotePos.authenticated===true&&(RemotePos.employee?.is_owner===true||RemotePos.employee?.permissions?.[permission]===true);}
@@ -539,7 +551,7 @@ function renderManage(){
 }
 function openCatalogManager(entity){
  if(!['product','customer'].includes(entity))return;
- const permissions=entity==='product'?['create_products','change_prices','toggle_products']:['create_customers','toggle_customers','share_customer_qr','full_reports'];
+ const permissions=entity==='product'?['create_products','change_prices','toggle_products','manage_specials']:['create_customers','toggle_customers','share_customer_qr','full_reports'];
  if(!permissions.some(canManage)&&RemotePos.employee?.is_owner!==true)return;
  state.catalogDialog=entity;state.catalogSearch='';state.catalogSelections.clear();state.customerBulkMode=false;state.customerDetailId=null;state.productManagerCategory=null;state.productBulkMode=false;state.productDetailId=null;
  el('catalogManagerTitle').textContent=entity==='product'?'ניהול מוצרים':'ניהול לקוחות';
@@ -1212,6 +1224,7 @@ function events(){
  on('specialPosButton','click',()=>{if(el('specialPosButton').classList.contains('hidden'))return;state.category=SPECIAL_CATEGORY_KEY;renderProducts();});
  on('specialManagerOpen','click',openSpecialDialog);on('specialDialogClose','click',closeSpecialDialog);on('specialCancel','click',closeSpecialDialog);
  on('specialAddType','click',addSpecialType);on('specialForm','submit',saveSpecial);
+ on('specialEnabled','change',()=>{if(!el('specialEnabled').checked)void disableSpecialNow();});
  on('specialDialog','cancel',e=>{e.preventDefault();closeSpecialDialog();});
  on('openProductManager','click',()=>openCatalogManager('product'));
  on('openCustomerManager','click',()=>openCatalogManager('customer'));
@@ -1454,7 +1467,7 @@ function renderPermissions(){
  el('staffAdminBox').classList.toggle('hidden',!limitedAdmin);
  el('staffAdminContent').classList.toggle('hidden',!(limitedAdmin&&RemotePos.staffAdminUnlocked===true));
  el('staffAdminEntryBtn').classList.toggle('hidden',limitedAdmin&&RemotePos.staffAdminUnlocked===true);
- el('staffAdminProductsBtn').classList.toggle('hidden',!['create_products','change_prices','toggle_products'].some(canManage));
+ el('staffAdminProductsBtn').classList.toggle('hidden',!['create_products','change_prices','toggle_products','manage_specials'].some(canManage));
  el('staffAdminCustomersBtn').classList.toggle('hidden',!['create_customers','toggle_customers'].some(canManage));
  el('staffAdminReportsBtn').classList.toggle('hidden',!canViewFullReports());
  el('archiveManageBtn').classList.toggle('hidden',!(ownerTerminal||limitedAdmin));
