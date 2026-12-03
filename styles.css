@@ -1950,3 +1950,22 @@ dialog#archiveManagerModal::backdrop{background:rgba(2,6,9,.68)}
 .special-dialog-message{margin:0;color:#ffb7a9;min-height:18px}
 .special-dialog-footer>*{flex:1}
 @media(max-width:420px){.special-dialog form{padding:12px;gap:12px}.special-editor-row{grid-template-columns:minmax(0,1fr) 88px 34px;gap:4px}.special-row-remove{width:34px;min-width:34px}.special-editor-row .field{padding-inline:5px}}
+
+/* V2.0.51: animated accent only for special product types, never normal products. */
+#products .special-product-button{
+ position:relative;isolation:isolate;overflow:hidden;
+ border:1px solid #e9b66f!important;
+ background:linear-gradient(125deg,#52301d 0%,#996331 51%,#4a2b1d 100%)!important;
+ color:#fff0cb!important;
+ font-weight:800;
+ box-shadow:inset 0 1px 0 #ffe0ab4d,0 0 0 1px #cf92501f,0 0 10px #d4934933;
+ animation:special-type-glow 3.6s ease-in-out infinite;
+ transition:transform .15s ease,filter .15s ease;
+}
+#products .special-product-button .product-price{color:#ffe3a7;font-weight:800}
+#products .special-product-button::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 32%,#ffdf9b1a 50%,transparent 68%);transform:translateX(-140%);animation:special-type-shimmer 6s ease-in-out infinite;pointer-events:none}
+#products .special-product-button:active{transform:scale(.96);filter:brightness(1.22)}
+#products .special-product-button:focus-visible{outline:2px solid #ffe9bb;outline-offset:2px}
+@keyframes special-type-glow{0%,100%{box-shadow:inset 0 1px 0 #ffe0ab4d,0 0 9px #d4934933}50%{box-shadow:inset 0 1px 0 #ffe0ab60,0 0 18px #ffc46f7c}}
+@keyframes special-type-shimmer{0%,60%,100%{transform:translateX(-140%)}80%{transform:translateX(140%)}}
+@media(prefers-reduced-motion:reduce){#products .special-product-button,#products .special-product-button::before{animation:none;transition:none}}

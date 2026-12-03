@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION='2.0.50';
+const APP_VERSION='2.0.51';
 const DEFAULT_PRODUCTS=[
  ['בירה 15',15],['בירה 10',10],['בירה 20',20],['בריזר',20],
  ['וודקה (ערבוב)',25],['ויסקי (ערבוב)',25],['ערק (ערבוב)',25],["ג'ין (ערבוב)",25],['טקילה (ערבוב)',25],
@@ -292,7 +292,7 @@ function renderProducts(){
   ?(config.items||[]).map(i=>state.products.find(p=>p.id===i.id&&p.isSpecial&&p.active)).filter(Boolean)
   :activeProducts().filter(p=>p.category===state.category);
  const box=el('products');box.replaceChildren();
- for(const p of products){const b=document.createElement('button');b.type='button';b.className='button';const name=document.createElement('span'),price=document.createElement('span');name.textContent=p.type;price.className='product-price';price.textContent=currency(p.price);b.append(name,price);b.onclick=()=>addProductToCart(p);box.append(b);}
+ for(const p of products){const b=document.createElement('button');b.type='button';b.className='button'+(p.isSpecial?' special-product-button':'');const name=document.createElement('span'),price=document.createElement('span');name.textContent=p.type;price.className='product-price';price.textContent=currency(p.price);b.append(name,price);b.onclick=()=>addProductToCart(p);box.append(b);}
  if(!products.length)box.textContent='אין משקאות להצגה';el('productCounter').textContent=products.length+' פריטים';
 }
 function addProductToCart(p){if(DraftGuard.blocked||state.pendingOperation){alert('יש לברר תחילה את תוצאת החיוב הקודם לפני שינוי פריטי ההזמנה.');return;}if(!state.employeeCharge&&!state.selectedCustomer){toastCustomer();status('צריך לבחור לקוח לפני הוספת משקה','error');return;}const qty=1;let index=state.cart.findIndex(r=>r.productId===p.id&&r.unitPrice===p.price);if(index>=0){const row=state.cart[index];if(row.qty+qty>999){status('לא ניתן לחרוג מכמות 999 למשקה','error');return;}row.qty+=qty;row.price=Math.round(row.unitPrice*row.qty*100)/100;}else{state.cart.push({id:uuid(),productId:p.id,drink:p.name,qty,unitPrice:p.price,price:Math.round(p.price*qty*100)/100});index=state.cart.length-1;}state.cartHistory.push({id:state.cart[index].id,qty});state.selectedRow=index;renderBill();pulseTotal();status('נוסף: '+p.name,'success');}
