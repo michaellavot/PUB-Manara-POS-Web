@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.webmanifest?v=0.9.29">
   <link rel="icon" href="assets/app_icon_192.png?v=0.9.29">
   <link rel="apple-touch-icon" href="assets/app_icon_192.png?v=0.9.29">
-  <link rel="stylesheet" href="styles.css?v=2.0.48">
+  <link rel="stylesheet" href="styles.css?v=2.0.49">
 <style id="startupScreenCriticalStyle">
 /* Startup must be usable before styles.css and scripts have loaded. */
 #startupScreen{
@@ -114,7 +114,7 @@
         
         <div class="work-grid">
           <section class="panel product-panel"><span class="small-note hidden" id="productCounter" aria-hidden="true"></span><div id="categories" class="category-grid"></div><div class="spark-strip" aria-hidden="true"><span class="spark-diamond"></span></div><div class="product-visual-region"><div id="products" class="products-grid"></div></div></section>
-          <section class="panel bill-panel"><div id="desktopBillingControls" class="desktop-billing-controls" aria-label="בחירת לקוח וסוג חיוב"></div><span class="bill-tag hidden" id="billTag" aria-hidden="true"></span><div class="bill-table-wrap"><table class="bill-table"><thead><tr><th>פריט</th><th>כמות</th><th>מחיר</th></tr></thead><tbody id="billBody"><tr><td colspan="3" class="empty">אין פריטים בחיוב</td></tr></tbody></table></div><div class="total-block" id="totalBlock"><span>סה״כ לתשלום</span><strong id="total">0 ₪</strong></div><div id="posChargeRow" class="pos-charge-row"><button id="chargeBtn" class="button charge" type="button"><span class="charge-button-label">✓ חייב</span><img class="charge-button-beer-gif" src="assets/beer_icon.gif" alt="" aria-hidden="true"></button><button id="jukeboxSellBtn" class="button secondary jukebox-quick-button hidden" type="button" aria-label="בחירת לקוח והנפקת קוד שיר בג׳וקבוקס" title="הנפקת קוד לג׳וקבוקס" aria-haspopup="dialog" aria-controls="jukeboxSaleDialog">♫</button></div><div class="bill-actions"><button class="button secondary" id="removeSelectedBtn">מחק שורה</button><button class="button secondary" id="undoBtn">בטל אחרון</button><button class="button warning" id="clearBtn">נקה חיוב</button><button class="button secondary" id="refundBtn">זיכוי עסקה</button></div><div class="status" id="status" role="status"></div></section>
+          <section class="panel bill-panel"><div id="desktopBillingControls" class="desktop-billing-controls" aria-label="בחירת לקוח וסוג חיוב"></div><span class="bill-tag hidden" id="billTag" aria-hidden="true"></span><div class="bill-table-wrap"><table class="bill-table"><thead><tr><th>פריט</th><th>כמות</th><th>מחיר</th></tr></thead><tbody id="billBody"><tr><td colspan="3" class="empty">אין פריטים בחיוב</td></tr></tbody></table></div><div class="total-block" id="totalBlock"><span>סה״כ לתשלום</span><strong id="total">0 ₪</strong></div><div id="posChargeRow" class="pos-charge-row"><button id="chargeBtn" class="button charge" type="button"><span class="charge-button-label">✓ חייב</span><img class="charge-button-beer-gif" src="assets/beer_icon.gif" alt="" aria-hidden="true"></button><button id="jukeboxSellBtn" class="button secondary jukebox-quick-button hidden" type="button" aria-label="בחירת לקוח והנפקת קוד שיר בג׳וקבוקס" title="הנפקת קוד לג׳וקבוקס" aria-haspopup="dialog" aria-controls="jukeboxSaleDialog">♫</button></div><div class="bill-actions"><button class="button secondary" id="removeSelectedBtn">מחק שורה</button><button class="button secondary" id="undoBtn">בטל אחרון</button><button class="button warning" id="clearBtn">נקה חיוב</button><button class="button secondary" id="refundBtn">זיכוי עסקה</button></div><button id="specialPosButton" type="button" class="button special-pos-button hidden" aria-label="בחר סוג ספיישל"></button><div class="status" id="status" role="status"></div></section>
         </div>
       </section>
       <section id="managePage" class="page">
@@ -133,7 +133,7 @@
             </div>
             <div id="productManagerContent" class="catalog-manager-content">
               <div class="product-manager-top">
-                <div class="product-manager-add-row"><button id="productManagerAdd" type="button" class="button primary product-manager-add-featured"><span class="product-manager-add-icon" aria-hidden="true">＋</span><span>הוסף מוצר חדש</span></button></div>
+                <div class="product-manager-add-row"><button id="specialManagerOpen" type="button" class="button secondary special-manager-open">✦ פתח ספיישל</button><button id="productManagerAdd" type="button" class="button primary product-manager-add-featured"><span class="product-manager-add-icon" aria-hidden="true">＋</span><span>הוסף מוצר חדש</span></button></div>
                 <div class="product-manager-toolbar">
                   <button id="productManagerBack" type="button" class="button secondary hidden">→ חזרה לקטגוריות</button>
                   <button id="showInactiveProductsBtn" class="button secondary inactive-toggle" type="button" aria-pressed="false">הצג לא פעילים</button>
@@ -257,10 +257,10 @@
     <div class="system-layout-controls"><button id="fullscreenToggleBtn" class="button secondary system-fullscreen-toggle" type="button" aria-pressed="false" aria-label="כניסה למסך מלא">⛶ מסך מלא</button><button id="deviceLayoutBtn" class="button secondary system-settings-tile system-layout-choice" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="deviceLayoutDialog">אוטומטי</button></div>
     <button id="shareAppQrBtn" class="button secondary system-settings-tile" type="button">▦ שיתוף QR</button>
     <div class="system-version-tile" role="group" aria-label="גרסה ובדיקת עדכונים">
-     <span id="installedVersion" class="system-version-text">V2.0.48</span>
+     <span id="installedVersion" class="system-version-text">V2.0.49</span>
      <button id="checkUpdatesBtn" class="button system-update-icon" data-update-state="unknown" type="button" title="בדוק עדכונים" aria-label="בדוק עדכונים">⟳</button>
      <small id="updateStatus" class="system-visually-hidden" role="status">עדיין לא אומתה גרסה</small>
-     <small id="versionLabel" class="system-visually-hidden">V2.0.48</small>
+     <small id="versionLabel" class="system-visually-hidden">V2.0.49</small>
      <button id="updateBadge" class="update-badge hidden system-visually-hidden" type="button" aria-label="עדכון תוכנה זמין">↓ עדכון זמין <span id="updateBadgeVersion"></span></button>
     </div>
    </div>
@@ -428,7 +428,7 @@
     </main>
   </div>
 
-  <!-- V2.0.48: shared Jukebox sale workflow outside the player dashboard. -->
+  <!-- V2.0.49: shared Jukebox sale workflow outside the player dashboard. -->
   <dialog id="jukeboxSaleDialog" class="panel jukebox-sale-dialog jukebox-quick-dialog" aria-label="לקוח וחיוב בג׳וקבוקס" dir="rtl">
 <div class="jukebox-quick-head"><button id="jukeboxQuickClose" type="button" class="button secondary jukebox-quick-close" aria-label="סגור חלונית חיוב ג׳וקבוקס" title="סגור">✕</button></div>
 <section class="panel jukebox-panel jukebox-sale-panel">
@@ -621,7 +621,14 @@
       </div>
     </div>
   </div>
-  <div id="customerDropdown" class="customer-dialog hidden" role="dialog" aria-modal="true" aria-labelledby="customerPickerTitle" dir="rtl"><div class="customer-dialog-backdrop" id="customerDialogBackdrop"></div><div class="customer-dialog-panel"><div class="customer-dialog-heading"><h2 id="customerPickerTitle">בחירת לקוח</h2><div class="customer-dialog-header-actions"><button id="customerKeyboardToggle" class="customer-dialog-close customer-keyboard-toggle hidden" type="button" aria-label="פתח מקלדת" aria-pressed="false" title="מקלדת"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M10 13h.01M14 13h.01M18 13h.01M7 16h10"/></svg></button><button id="customerDialogClose" class="customer-dialog-close" type="button" aria-label="סגור">×</button></div></div><div class="customer-dialog-search"><input id="customerSearch" class="field" type="search" placeholder="חיפוש לקוח..." autocomplete="off" enterkeyhint="search"></div><div id="customerVirtualKeyboard" class="customer-virtual-keyboard hidden" role="group" aria-label="מקלדת חיפוש לקוחות"></div><div class="customer-dialog-meta" id="customerResultCount"></div><div id="customerResults" class="customer-dialog-results" aria-label="רשימת לקוחות"></div><div class="customer-picker-actions"><button id="quickAddCustomerBtn" class="button ghost" type="button">+ לקוח</button><button id="resetCustomerBtn" class="button ghost" type="button">נקה לקוח</button></div></div></div>
+  <dialog id="specialDialog" class="special-dialog" dir="rtl" aria-labelledby="specialDialogTitle"><form id="specialForm">
+<header class="special-dialog-head"><h2 id="specialDialogTitle">ניהול ספיישל</h2><button id="specialDialogClose" type="button" class="button secondary">✕</button></header>
+<label class="special-enabled-label"><input id="specialEnabled" type="checkbox"> הפעל ספיישל בקופה</label>
+<label class="special-name-label">שם הספיישל<input id="specialName" class="field" maxlength="80" required placeholder="ספיישל היום"></label>
+<div class="special-dialog-types-head"><h3>סוגים ומחירים</h3><button id="specialAddType" type="button" class="button secondary" aria-label="הוסף סוג">＋</button></div>
+<div id="specialRows" class="special-dialog-types"></div><p id="specialMessage" class="special-dialog-message" role="status"></p>
+<footer class="special-dialog-footer"><button id="specialSave" type="submit" class="button primary">שמור ספיישל</button><button id="specialCancel" type="button" class="button secondary">ביטול</button></footer>
+</form></dialog><div id="customerDropdown" class="customer-dialog hidden" role="dialog" aria-modal="true" aria-labelledby="customerPickerTitle" dir="rtl"><div class="customer-dialog-backdrop" id="customerDialogBackdrop"></div><div class="customer-dialog-panel"><div class="customer-dialog-heading"><h2 id="customerPickerTitle">בחירת לקוח</h2><div class="customer-dialog-header-actions"><button id="customerKeyboardToggle" class="customer-dialog-close customer-keyboard-toggle hidden" type="button" aria-label="פתח מקלדת" aria-pressed="false" title="מקלדת"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M10 13h.01M14 13h.01M18 13h.01M7 16h10"/></svg></button><button id="customerDialogClose" class="customer-dialog-close" type="button" aria-label="סגור">×</button></div></div><div class="customer-dialog-search"><input id="customerSearch" class="field" type="search" placeholder="חיפוש לקוח..." autocomplete="off" enterkeyhint="search"></div><div id="customerVirtualKeyboard" class="customer-virtual-keyboard hidden" role="group" aria-label="מקלדת חיפוש לקוחות"></div><div class="customer-dialog-meta" id="customerResultCount"></div><div id="customerResults" class="customer-dialog-results" aria-label="רשימת לקוחות"></div><div class="customer-picker-actions"><button id="quickAddCustomerBtn" class="button ghost" type="button">+ לקוח</button><button id="resetCustomerBtn" class="button ghost" type="button">נקה לקוח</button></div></div></div>
   <div id="navigationMenu" class="employee-picker-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="navigationMenuTitle" dir="rtl">
     <div id="navigationMenuBackdrop" class="employee-picker-backdrop"></div>
     <div class="employee-picker-panel navigation-menu-panel">
@@ -766,12 +773,12 @@
       <p id="driveRestoreProofMessage" class="small-note" role="status"></p>
     </div>
   </div>
-  <script src="db.js"></script><script src="remote.js?v=2.0.48"></script><script src="xlsx.js"></script><script src="updater.js?v=2.0.48"></script><script src="archive_admin.js?v=2.0.48"></script><script src="legacy_db_import.js?v=2.0.48"></script>
-<script src="backup_manager.js?v=2.0.48"></script>
-<script src="drive_backup.js?v=2.0.48"></script>
-<script src="qrcode.min.js?v=2.0.48"></script>
-<script src="draft_guard.js?v=2.0.48"></script>
-<script src="report_widgets.js?v=2.0.48"></script>
-<script src="jukebox_admin.js?v=2.0.48"></script>
-<script src="app.js?v=2.0.48"></script>
+  <script src="db.js"></script><script src="remote.js?v=2.0.49"></script><script src="xlsx.js"></script><script src="updater.js?v=2.0.49"></script><script src="archive_admin.js?v=2.0.49"></script><script src="legacy_db_import.js?v=2.0.49"></script>
+<script src="backup_manager.js?v=2.0.49"></script>
+<script src="drive_backup.js?v=2.0.49"></script>
+<script src="qrcode.min.js?v=2.0.49"></script>
+<script src="draft_guard.js?v=2.0.49"></script>
+<script src="report_widgets.js?v=2.0.49"></script>
+<script src="jukebox_admin.js?v=2.0.49"></script>
+<script src="app.js?v=2.0.49"></script>
 </body></html>

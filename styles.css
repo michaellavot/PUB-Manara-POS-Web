@@ -1926,3 +1926,27 @@ dialog#archiveManagerModal::backdrop{background:rgba(2,6,9,.68)}
 #jukeboxMusicKeyboard .music-keyboard-head{display:flex;justify-content:flex-start;direction:rtl;min-height:27px}
 #jukeboxMusicKeyboard .music-keyboard-close{display:inline-flex;align-items:center;justify-content:center;width:31px;min-width:31px;height:27px;padding:0;border:1px solid #a0784d;border-radius:7px;background:#392b24;color:#ffe4bd;font-size:23px;line-height:1;cursor:pointer;touch-action:manipulation}
 #jukeboxMusicKeyboard .music-keyboard-close:active{background:#83522e}
+
+/* V2.0.49 - single conditional special button, with reduced-motion support. */
+.special-pos-button{display:flex;justify-content:center;align-items:center;width:100%;min-height:47px;margin-top:8px;background:linear-gradient(110deg,#60361c,#a96b32,#60361c)!important;color:#ffe9ba!important;border:1px solid #e3b573!important;font-weight:800;font-size:clamp(15px,1.5vw,20px);animation:special-glow 3.6s ease-in-out infinite}
+.special-pos-button.hidden{display:none!important}
+.special-pos-button::before,.special-pos-button::after{content:"✦";font-size:14px;margin-inline:10px;color:#ffe4a8}
+@keyframes special-glow{0%,100%{box-shadow:0 0 8px #b6814733}50%{box-shadow:0 0 20px #e9b05f80}}
+@media(prefers-reduced-motion:reduce){.special-pos-button{animation:none}}
+.bill-panel .status:empty{display:none}
+.special-manager-open{border-color:#b98b54!important;color:#ffe0b0!important}
+.special-dialog{width:min(590px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:88dvh;overflow:auto;margin:auto;padding:0;border:1px solid #b48853;border-radius:15px;background:#19252a;color:#ffe4c0;box-shadow:0 25px 90px #000b}
+.special-dialog::backdrop{background:#020609dc;backdrop-filter:blur(4px)}
+.special-dialog form{padding:17px;display:flex;flex-direction:column;gap:16px}
+.special-dialog-head,.special-dialog-types-head,.special-dialog-footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.special-dialog h2,.special-dialog h3{margin:0;color:#ffe0ae}
+.special-enabled-label{display:flex;align-items:center;gap:10px;font-weight:700}
+.special-enabled-label input{width:22px;height:22px;accent-color:#b88140}
+.special-name-label{display:flex;flex-direction:column;gap:7px}
+.special-dialog-types{display:flex;flex-direction:column;gap:8px}
+.special-editor-row{display:grid;grid-template-columns:minmax(0,1fr) 112px 38px;gap:7px;align-items:center}
+.special-editor-row .field{min-width:0}
+.special-row-remove{width:38px;min-width:38px;padding:0}
+.special-dialog-message{margin:0;color:#ffb7a9;min-height:18px}
+.special-dialog-footer>*{flex:1}
+@media(max-width:420px){.special-dialog form{padding:12px;gap:12px}.special-editor-row{grid-template-columns:minmax(0,1fr) 88px 34px;gap:4px}.special-row-remove{width:34px;min-width:34px}.special-editor-row .field{padding-inline:5px}}

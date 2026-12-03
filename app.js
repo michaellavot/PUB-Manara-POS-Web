@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION='2.0.48';
+const APP_VERSION='2.0.49';
 const DEFAULT_PRODUCTS=[
  ['בירה 15',15],['בירה 10',10],['בירה 20',20],['בריזר',20],
  ['וודקה (ערבוב)',25],['ויסקי (ערבוב)',25],['ערק (ערבוב)',25],["ג'ין (ערבוב)",25],['טקילה (ערבוב)',25],
@@ -48,7 +48,7 @@ async function refresh({fromRemote=false,sections=null}={}){
    if(state.selectedCustomer)state.selectedCustomer=state.customers.find(c=>c.id===state.selectedCustomer.id&&c.active)||null;
    renderCustomer();renderBill();fillReportCustomers();
   }
-  if(all||changed.has('products')){renderProducts();renderManage();}
+  if(all||changed.has('products')||changed.has('settings')){renderProducts();renderManage();}
   else if(changed.has('customers'))renderManage();
   if(all||changed.has('audit'))renderAudit();
   if(all||changed.has('archive'))renderReport();
@@ -232,8 +232,69 @@ function selectCustomer(match){if(state.pendingOperation||DraftGuard.blocked){al
 
 
 async function addCustomer(name,select=true){assertManage('create_customers');name=String(name||'').trim().replace(/\s+/g,' ');if(!name)throw new Error('יש להזין שם לקוח');const key=norm(name),old=state.customers.find(c=>c.normalized===key);if(old){if(old.active)throw new Error('לקוח בשם זה כבר קיים');if(!confirm(`הלקוח ${old.name} אינו פעיל. להפעיל אותו מחדש?`))return;if(RemotePos.active)await RemotePos.saveCustomer({...old,active:true,name,normalized:key});else await putRow('customers',{...old,active:true,name,normalized:key});}else{const row={id:uuid(),name,normalized:key,active:true};if(RemotePos.active)await RemotePos.saveCustomer(row);else await putRow('customers',row);}await refresh();if(select){state.selectedCustomer=state.customers.find(c=>c.normalized===key);renderCustomer();renderBill();}status('הלקוח נשמר','success');}
-function activeProducts(){return state.products.filter(p=>p.active);}
-function renderProducts(){const cats=[...new Set(activeProducts().map(p=>p.category))];if(!cats.includes(state.category))state.category=cats[0]||null;const host=el('categories');host.replaceChildren();for(const c of cats){const b=document.createElement('button');b.className='button'+(state.category===c?' active':'');b.type='button';b.textContent=c;b.onclick=()=>{state.category=c;renderProducts();};host.append(b);}const products=activeProducts().filter(p=>p.category===state.category);const box=el('products');box.replaceChildren();for(const p of products){const b=document.createElement('button');b.type='button';b.className='button';const name=document.createElement('span'),price=document.createElement('span');name.textContent=p.type;price.className='product-price';price.textContent=currency(p.price);b.append(name,price);b.onclick=()=>addProductToCart(p);box.append(b);}if(!products.length)box.textContent='אין משקאות להצגה';el('productCounter').textContent=products.length+' פריטים';}
+function activeProducts(){return state.products.filter(p=>p.active&&!p.isSpecial);}
+
+const SPECIAL_CATEGORY_KEY='__special_pos__';
+const emptySpecial=()=>({enabled:false,name:'ספיישל',items:[]});
+let specialDraft=null;
+function currentSpecial(){return RemotePos.active?(RemotePos.specialConfig||emptySpecial()):emptySpecial();}
+function renderSpecialButton(){
+ const config=currentSpecial(),b=el('specialPosButton');
+ const enabled=RemotePos.active&&RemotePos.authenticated&&config.enabled===true&&Array.isArray(config.items)&&config.items.length>0;
+ b.classList.toggle('hidden',!enabled);b.textContent=config.name||'ספיישל';b.title=config.name||'ספיישל';
+ if(!enabled&&state.category===SPECIAL_CATEGORY_KEY)state.category=null;
+}
+function specialAllowed(){return ['create_products','change_prices','toggle_products'].every(canManage);}
+function openSpecialDialog(){
+ if(!specialAllowed()){status('ניהול ספיישל מחייב הרשאות מוצרים, מחירים והפעלה','error');return;}
+ const c=currentSpecial();specialDraft={enabled:c.enabled===true,name:c.name||'ספיישל',items:(c.items||[]).map(x=>({...x}))};
+ el('specialEnabled').checked=specialDraft.enabled;el('specialName').value=specialDraft.name;el('specialMessage').textContent='';
+ renderSpecialRows();el('specialDialog').showModal();
+}
+function closeSpecialDialog(){if(el('specialDialog').open)el('specialDialog').close();specialDraft=null;}
+function addSpecialType(){if(!specialDraft)return;if(specialDraft.items.length>=30){el('specialMessage').textContent='עד 30 סוגים';return;}
+ specialDraft.items.push({id:null,type:'',price:''});renderSpecialRows();el('specialRows').lastElementChild?.querySelector('input')?.focus();}
+function renderSpecialRows(){
+ const host=el('specialRows');host.replaceChildren();
+ for(const [i,item] of specialDraft.items.entries()){
+ const row=document.createElement('div');row.className='special-editor-row';
+ const type=document.createElement('input');type.type='text';type.className='field';type.maxLength=80;type.required=true;type.placeholder='סוג';type.value=item.type||'';type.setAttribute('aria-label','שם סוג '+(i+1));type.addEventListener('input',()=>item.type=type.value);
+ const price=document.createElement('input');price.type='number';price.className='field';price.min='0';price.max='100000';price.step='.01';price.required=true;price.inputMode='decimal';price.placeholder='מחיר ₪';price.value=item.price??'';price.setAttribute('aria-label','מחיר סוג '+(i+1));price.addEventListener('input',()=>item.price=price.value);
+ const remove=document.createElement('button');remove.type='button';remove.className='button secondary special-row-remove';remove.textContent='✕';remove.setAttribute('aria-label','מחק סוג '+(i+1));remove.addEventListener('click',()=>{specialDraft.items.splice(i,1);renderSpecialRows();});
+ row.append(type,price,remove);host.append(row);
+ }}
+async function saveSpecial(event){
+ event.preventDefault();if(!specialDraft)return;if(!specialAllowed())throw new Error('אין הרשאה לניהול ספיישל');
+ const name=el('specialName').value.trim(),enabled=el('specialEnabled').checked;
+ const items=specialDraft.items.map(x=>({id:x.id||null,type:String(x.type||'').trim(),price:Number(x.price)}));
+ const msg=el('specialMessage');
+ if(!name){msg.textContent='חסר שם ספיישל';return;}
+ if(enabled&&!items.length){msg.textContent='יש להוסיף סוג לפני הפעלה';return;}
+ if(items.some(x=>!x.type||!Number.isFinite(x.price)||x.price<0||x.price>100000)){msg.textContent='יש למלא סוג ומחיר תקין';return;}
+ if(new Set(items.map(x=>norm(x.type))).size!==items.length){msg.textContent='שמות הסוגים חייבים להיות שונים';return;}
+ const b=el('specialSave');b.disabled=true;msg.textContent='שומר ספיישל…';
+ try{
+  await RemotePos.saveSpecial({enabled,name,items});
+  state.products=RemotePos.products.slice().sort((a,b)=>a.category.localeCompare(b.category,'he')||a.type.localeCompare(b.type,'he'));
+  renderProducts();renderManage();closeSpecialDialog();status('הספיישל נשמר וסונכרן','success');
+ }catch(e){msg.textContent='השמירה נכשלה: '+(e.message||String(e));status(msg.textContent,'error');}
+ finally{b.disabled=false;}
+}
+
+function renderProducts(){
+ renderSpecialButton();const config=currentSpecial(),specialEnabled=config.enabled===true;
+ const cats=[...new Set(activeProducts().map(p=>p.category))];
+ if(state.category===SPECIAL_CATEGORY_KEY&&!specialEnabled)state.category=null;
+ if(state.category!==SPECIAL_CATEGORY_KEY&&!cats.includes(state.category))state.category=cats[0]||null;
+ const host=el('categories');host.replaceChildren();
+ for(const c of cats){const b=document.createElement('button');b.className='button'+(state.category===c?' active':'');b.type='button';b.textContent=c;b.onclick=()=>{state.category=c;renderProducts();};host.append(b);}
+ const products=state.category===SPECIAL_CATEGORY_KEY
+  ?(config.items||[]).map(i=>state.products.find(p=>p.id===i.id&&p.isSpecial&&p.active)).filter(Boolean)
+  :activeProducts().filter(p=>p.category===state.category);
+ const box=el('products');box.replaceChildren();
+ for(const p of products){const b=document.createElement('button');b.type='button';b.className='button';const name=document.createElement('span'),price=document.createElement('span');name.textContent=p.type;price.className='product-price';price.textContent=currency(p.price);b.append(name,price);b.onclick=()=>addProductToCart(p);box.append(b);}
+ if(!products.length)box.textContent='אין משקאות להצגה';el('productCounter').textContent=products.length+' פריטים';
+}
 function addProductToCart(p){if(DraftGuard.blocked||state.pendingOperation){alert('יש לברר תחילה את תוצאת החיוב הקודם לפני שינוי פריטי ההזמנה.');return;}if(!state.employeeCharge&&!state.selectedCustomer){toastCustomer();status('צריך לבחור לקוח לפני הוספת משקה','error');return;}const qty=1;let index=state.cart.findIndex(r=>r.productId===p.id&&r.unitPrice===p.price);if(index>=0){const row=state.cart[index];if(row.qty+qty>999){status('לא ניתן לחרוג מכמות 999 למשקה','error');return;}row.qty+=qty;row.price=Math.round(row.unitPrice*row.qty*100)/100;}else{state.cart.push({id:uuid(),productId:p.id,drink:p.name,qty,unitPrice:p.price,price:Math.round(p.price*qty*100)/100});index=state.cart.length-1;}state.cartHistory.push({id:state.cart[index].id,qty});state.selectedRow=index;renderBill();pulseTotal();status('נוסף: '+p.name,'success');}
 function renderBill(){const body=el('billBody');body.replaceChildren();if(!state.cart.length){const tr=document.createElement('tr');tr.innerHTML='<td colspan="3" class="empty">אין פריטים בחיוב</td>';body.append(tr);}else state.cart.forEach((r,i)=>{const tr=document.createElement('tr');tr.className=state.selectedRow===i?'selected':'';for(const val of [r.drink,String(r.qty),currency(r.price)]){const td=document.createElement('td');td.textContent=val;tr.append(td);}tr.onclick=()=>{state.selectedRow=i;renderBill();};body.append(tr);});el('total').textContent=currency(state.cart.reduce((s,r)=>s+r.price,0));el('billTag').textContent=state.cart.length?`${state.cart.length} שורות`:'מוכן';renderCustomer();DraftGuard.save();}
 function clearBill(){if(state.pendingOperation||DraftGuard.blocked){alert('לא ניתן למחוק הזמנה שתוצאת החיוב שלה אינה ברורה. בדוק את הארכיון.');return;}if(!state.cart.length&&!state.selectedCustomer&&!state.employeeCharge)return;if(state.cart.length&&!confirm('לנקות את החיוב הנוכחי?'))return;state.cart=[];state.cartHistory=[];state.selectedRow=-1;state.selectedCustomer=null;resetEmployeeCharge();renderBill();status('החיוב נוקה');}
@@ -407,7 +468,7 @@ function catalogVisibleRows(){
  const rows=entity==='product'?state.products:state.customers;
  const inactive=entity==='product'?state.showInactiveProducts:state.showInactiveCustomers;
  const search=norm(state.catalogSearch);
- return rows.filter(r=>(inactive?!r.active:r.active)&&(!search||norm(r.name).includes(search))&&(entity!=='product'||!state.productManagerCategory||norm(r.category)===norm(state.productManagerCategory)));
+ return rows.filter(r=>(entity!=='product'||!r.isSpecial)&&(inactive?!r.active:r.active)&&(!search||norm(r.name).includes(search))&&(entity!=='product'||!state.productManagerCategory||norm(r.category)===norm(state.productManagerCategory)));
 }
 function renderCatalogSelection(){
  const rows=catalogVisibleRows(),ids=new Set(rows.map(r=>r.id));
@@ -487,7 +548,7 @@ function openCatalogManager(entity){
  el('customerManagerContent').classList.toggle('hidden',entity!=='customer');
  el('manageCatalogModal').classList.remove('hidden');
  el('manageCatalogModal').classList.toggle('product-catalog-mode',entity==='product');
- if(entity==='product'){resetProductCategoryEditor();el('newProductCategoryBtn').classList.toggle('hidden',!canManage('create_products'));}
+ if(entity==='product'){resetProductCategoryEditor();el('newProductCategoryBtn').classList.toggle('hidden',!canManage('create_products'));el('specialManagerOpen').classList.toggle('hidden',!specialAllowed());}
  renderManage();
  (entity==='product'?(canManage('create_products')?el('productManagerAdd'):el('showInactiveProductsBtn')):el('catalogSearch')).focus();
 }
@@ -595,7 +656,7 @@ function openProductAdd(){
 }
 function productManagerCategories(){
  const groups=new Map();
- for(const p of state.products.filter(p=>p.active!==state.showInactiveProducts)){
+ for(const p of state.products.filter(p=>!p.isSpecial&&p.active!==state.showInactiveProducts)){
   const key=norm(p.category);
   if(!key)continue;
   if(!groups.has(key))groups.set(key,{name:p.category,count:0});
@@ -1147,6 +1208,10 @@ function events(){
  for(const [id,action] of [['customerDetailRename','rename'],['customerDetailToggle','toggle'],['customerDetailDelete','delete'],['customerDetailReports','reports'],['customerDetailQr','qr']])
   on(id,'click',()=>customerDetailAction(action).catch(error=>{el('customerDetailMessage').textContent=error.message;status(error.message,'error');}));
  on('manageCustomers','click',manageCustomerClick);
+ on('specialPosButton','click',()=>{if(el('specialPosButton').classList.contains('hidden'))return;state.category=SPECIAL_CATEGORY_KEY;renderProducts();});
+ on('specialManagerOpen','click',openSpecialDialog);on('specialDialogClose','click',closeSpecialDialog);on('specialCancel','click',closeSpecialDialog);
+ on('specialAddType','click',addSpecialType);on('specialForm','submit',saveSpecial);
+ on('specialDialog','cancel',e=>{e.preventDefault();closeSpecialDialog();});
  on('openProductManager','click',()=>openCatalogManager('product'));
  on('openCustomerManager','click',()=>openCatalogManager('customer'));
  on('closeCatalogManager','click',closeCatalogManager);

@@ -332,7 +332,7 @@ const RemotePos={
  },
  _transactionSelect:'id,client_operation_id,customer_name,operator_name,operator_id,employee_charge,employee_charge_user_id,employee_charge_person_name,kind,created_at,is_test,transaction_items!transaction_items_transaction_id_fkey(id,product_name,quantity,line_total,is_test,test_code,archived_deleted_at)',
  applyCustomers(rows){this.customers=rows.map(c=>({id:c.id,name:c.name,normalized:c.name_key,active:c.active,isTestCreated:c.is_test_created===true}));},
- applyProducts(rows){this.products=rows.map(p=>({id:p.id,name:p.name,normalized:p.name_key,category:p.category,type:p.product_type,price:Number(p.price),active:p.active,isTestCreated:p.is_test_created===true,priceHistoryRows:Array.isArray(p.price_history)?p.price_history:[]}));this.priceHistory=rows.flatMap(p=>Array.isArray(p.price_history)?p.price_history:[]);},
+ applyProducts(rows){this.products=rows.map(p=>({id:p.id,name:p.name,normalized:p.name_key,category:p.category,type:p.product_type,price:Number(p.price),active:p.active,isTestCreated:p.is_test_created===true,priceHistoryRows:Array.isArray(p.price_history)?p.price_history:[],isSpecial:p.is_special===true}));this.priceHistory=rows.flatMap(p=>Array.isArray(p.price_history)?p.price_history:[]);},
  applyTransactions(transactionRows){
     this.archive=transactionRows.flatMap(tx=>{
       const d=new Date(tx.created_at);
@@ -360,14 +360,14 @@ const RemotePos={
   if(!this.authenticated)throw new Error('נדרשת התחברות');
   const [customerRows,productRows,transactionRows,settingsRows,linked]=await Promise.all([
    this.rows('customers','id,name,name_key,active,is_test_created'),
-   this.rows('products','id,name,name_key,category,product_type,price,active,price_history,is_test_created'),
+   this.rows('products','id,name,name_key,category,product_type,price,active,price_history,is_test_created,is_special'),
    this.rows('transactions',this._transactionSelect,'created_at.asc'),
-   this.request('/rest/v1/pos_settings',{query:{select:'archive_imported',id:'eq.1'}}),
+   this.request('/rest/v1/pos_settings',{query:{select:'archive_imported,special_config',id:'eq.1'}}),
    this.request('/rest/v1/rpc/pos_employee_link_v0938',{method:'POST',body:{}})
   ]);
   this.applyCustomers(customerRows);this.applyProducts(productRows);
   this._transactionRows=transactionRows;this.applyTransactions(transactionRows);
-  this.isImported=settingsRows?.[0]?.archive_imported===true;
+  this.isImported=settingsRows?.[0]?.archive_imported===true;this.specialConfig=settingsRows?.[0]?.special_config||{enabled:false,name:'ספיישל',items:[]};
   this.linkedCustomerId=linked;
   await this.loadAudit();
   this._lastFullSync=Date.now();this.active=true;
@@ -378,8 +378,8 @@ const RemotePos={
   const sections=new Set();
   const promises=[];
   if(tables.has('customers')){sections.add('customers');promises.push(this.rows('customers','id,name,name_key,active,is_test_created').then(rows=>this.applyCustomers(rows)));}
-  if(tables.has('products')){sections.add('products');promises.push(this.rows('products','id,name,name_key,category,product_type,price,active,price_history,is_test_created').then(rows=>this.applyProducts(rows)));}
-  if(tables.has('pos_settings')){sections.add('settings');promises.push(this.request('/rest/v1/pos_settings',{query:{select:'archive_imported',id:'eq.1'}}).then(rows=>{this.isImported=rows?.[0]?.archive_imported===true;}));}
+  if(tables.has('products')){sections.add('products');promises.push(this.rows('products','id,name,name_key,category,product_type,price,active,price_history,is_test_created,is_special').then(rows=>this.applyProducts(rows)));}
+  if(tables.has('pos_settings')){sections.add('settings');promises.push(this.request('/rest/v1/pos_settings',{query:{select:'archive_imported,special_config',id:'eq.1'}}).then(rows=>{this.isImported=rows?.[0]?.archive_imported===true;this.specialConfig=rows?.[0]?.special_config||{enabled:false,name:'ספיישל',items:[]};}));}
   if(tables.has('pos_audit_log')){sections.add('audit');promises.push(this.loadAudit());}
   const transactionChanges=changes.filter(x=>x.table==='transactions'||x.table==='transaction_items');
   if(transactionChanges.length){
@@ -413,6 +413,12 @@ const RemotePos={
   }
   await Promise.all(promises);
   return [...sections];
+ },
+ async saveSpecial(config){
+  const saved=await this.request('/rest/v1/rpc/pos_save_special_v1',{method:'POST',body:{p_enabled:config.enabled===true,p_name:config.name,p_items:config.items}});
+  this.specialConfig=saved;
+  this.applyProducts(await this.rows('products','id,name,name_key,category,product_type,price,active,price_history,is_test_created,is_special'));
+  return saved;
  },
  async saveCustomer(row){
    const existing=this.customers.some(c=>c.id===row.id);
@@ -491,7 +497,7 @@ const RemotePos={
     return this.request('/rest/v1/rpc/import_local_pos_snapshot_v094',{method:'POST',body:{p_snapshot:snapshot}});
  },
  async remoteCount(){
-    const data=await this.request('/rest/v1/pos_settings',{query:{select:'archive_imported',id:'eq.1'}});
+    const data=await this.request('/rest/v1/pos_settings',{query:{select:'archive_imported,special_config',id:'eq.1'}});
     this.isImported=data?.[0]?.archive_imported===true;
     return {hasData:this.isImported,archiveImported:this.isImported};
  },
