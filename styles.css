@@ -1969,3 +1969,15 @@ dialog#archiveManagerModal::backdrop{background:rgba(2,6,9,.68)}
 @keyframes special-type-glow{0%,100%{box-shadow:inset 0 1px 0 #ffe0ab4d,0 0 9px #d4934933}50%{box-shadow:inset 0 1px 0 #ffe0ab60,0 0 18px #ffc46f7c}}
 @keyframes special-type-shimmer{0%,60%,100%{transform:translateX(-140%)}80%{transform:translateX(140%)}}
 @media(prefers-reduced-motion:reduce){#products .special-product-button,#products .special-product-button::before{animation:none;transition:none}}
+
+/* V2.0.52: accessible switch for immediate special disable. */
+.special-enabled-label{justify-content:space-between;cursor:pointer;min-height:48px}
+.special-toggle{display:inline-flex;align-items:center;justify-content:center;position:relative;width:65px;height:36px;flex:none;direction:ltr}
+.special-toggle input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:2}
+.special-toggle-track{position:relative;width:64px;height:34px;border-radius:50px;background:#434d52;border:1px solid #9e8057;transition:background .2s ease,box-shadow .2s ease}
+.special-toggle-thumb{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#f8f4e9;box-shadow:0 2px 5px #0006;transition:transform .2s ease}
+.special-toggle input:checked + .special-toggle-track{background:#277755;box-shadow:0 0 0 1px #86c1a355}
+.special-toggle input:checked + .special-toggle-track .special-toggle-thumb{transform:translateX(29px)}
+.special-toggle input:focus-visible + .special-toggle-track{outline:3px solid #ffdfa0;outline-offset:3px}
+.special-toggle input:disabled + .special-toggle-track{opacity:.6;cursor:wait}
+@media(prefers-reduced-motion:reduce){.special-toggle-track,.special-toggle-thumb{transition:none}}
