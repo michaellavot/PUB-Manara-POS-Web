@@ -1981,3 +1981,12 @@ dialog#archiveManagerModal::backdrop{background:rgba(2,6,9,.68)}
 .special-toggle input:focus-visible + .special-toggle-track{outline:3px solid #ffdfa0;outline-offset:3px}
 .special-toggle input:disabled + .special-toggle-track{opacity:.6;cursor:wait}
 @media(prefers-reduced-motion:reduce){.special-toggle-track,.special-toggle-thumb{transition:none}}
+
+/* V2.0.53: read-only next background tracks; independent of guest queue. */
+#jukeboxPage .jukebox-background-preview{border-top:1px solid #795b39;padding-top:10px;min-width:0}
+#jukeboxPage .jukebox-background-preview h3{margin:0 0 5px;color:#f2d5a7;font-size:16px}
+#jukeboxPage .jukebox-background-preview .small-note{margin:0;line-height:1.35}
+#jukeboxPage #jukeboxBackgroundPreview{max-height:240px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#a17b4c #211913;padding-inline-end:3px;gap:5px}
+#jukeboxPage .jukebox-preview-track{cursor:default;min-height:47px;padding:4px 6px}
+#jukeboxPage .jukebox-preview-track img{width:45px;height:34px}
+#jukeboxPage .jukebox-preview-number{flex:none;min-width:22px;text-align:center;color:#d7ad73;font-size:12px;font-weight:650}
