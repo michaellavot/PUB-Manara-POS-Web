@@ -242,10 +242,19 @@ function openSystemSettings(){
  }
  async function recoverCode(id){if(!onPage()||busy||!$('jukeboxQueueDialog').open)return;setBusy(true);const e=epoch;try{const r=await api('snapshot',{recover_code_id:id});if(e!==epoch||!$('jukeboxQueueDialog').open)return;if(!/^\d{4}$/.test(r?.code||''))throw Error('jukebox_operation_failed');recoveredId=id;$('jukeboxRecoveredValue').textContent=r.code;$('jukeboxRecoveredExpiry').textContent='תקף עד '+new Date(r.expires_at).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});$('jukeboxRecoveredCode').classList.remove('hidden');$('jukeboxQueueNotice').textContent='זהו הקוד הקיים — לא נוצר חיוב נוסף.';}catch(err){$('jukeboxQueueNotice').textContent=errors[err.message]||'הקוד אינו זמין.';}finally{if(e===epoch)setBusy(false);}}
  let previewSignature='';
+ function upcomingBackground(plan,control,state,fresh){
+  if(!Array.isArray(plan)||plan.length<2)return [];
+  const actual=fresh&&['playing','paused','buffering'].includes(control?.state)?plan.findIndex(t=>t.id===control.item_id):-1;
+  const saved=plan.findIndex(t=>t.id===state?.item_id);
+  const i=actual>=0?actual:saved>=0?saved:0;
+  if(fresh&&control?.state==='guest'&&saved>=0&&Number(state?.position_seconds||0)===0)return [...plan.slice(saved),...plan.slice(0,saved)].slice(0,30);
+  return [...plan.slice(i+1),...plan.slice(0,i)].slice(0,30);
+ }
  function renderBackgroundPreview(s){
-  const host=$('jukeboxBackgroundPreview'),note=$('jukeboxBackgroundPreviewStatus'),c=s?.player_control||{},p=c.background_preview,settings=s?.settings||{},fresh=c.available&&Date.now()-snapshotAt<12000&&Date.now()-Date.parse(c.reported_at||'')<25000,tracks=fresh&&Array.isArray(p?.tracks)?p.tracks.slice(0,30):[];
-  const msg=!settings.active_playlist?'בחר שיר רקע כדי להציג את ההמשך.':!fresh?'ממתין לחיבור ולעדכון מהטאבלט.':!p?'ממתין לפלייליסט החדש מהטאבלט.':tracks.length?'השירים לפי סדר הניגון בפועל בטאבלט.':'אין עדיין שירים נוספים · ממתין ליצירת ההמשך.';
-  const sig=JSON.stringify([p?.seed_id,tracks,msg]);if(sig===previewSignature)return;previewSignature=sig;note.textContent=msg;host.replaceChildren();
+  const host=$('jukeboxBackgroundPreview'),note=$('jukeboxBackgroundPreviewStatus'),c=s?.player_control||{},p=c.background_preview,settings=s?.settings||{},fresh=c.available&&Date.now()-snapshotAt<12000&&Date.now()-Date.parse(c.reported_at||'')<25000,plan=Array.isArray(s?.background_plan)?s.background_plan:[];
+  const tracks=plan.length>1?upcomingBackground(plan,c,s.background_state,fresh):fresh&&Array.isArray(p?.tracks)?p.tracks.slice(0,30):[];
+  const msg=plan.length>1?(fresh?'פלייליסט הרקע שנוצר בקופה · לפי סדר הניגון.':'פלייליסט הרקע שנשמר בקופה · מצב ניגון לא מעודכן.'):!settings.active_playlist?'בחר שיר רקע כדי להציג את ההמשך.':tracks.length?'פלייליסט הרקע הקודם · בחר שיר ליצירת רשימה בקופה.':'בחר שיר רקע מחדש כדי ליצור את הפלייליסט בקופה.';
+  const sig=JSON.stringify([plan[0]?.id||p?.seed_id,tracks,msg]);if(sig===previewSignature)return;previewSignature=sig;note.textContent=msg;host.replaceChildren();
   for(const [i,t] of tracks.entries()){
    if(!/^[A-Za-z0-9_-]{11}$/.test(t.video_id||''))continue;
    const item=node('div',undefined,'jukebox-track jukebox-preview-track');item.setAttribute('role','listitem');
@@ -255,8 +264,8 @@ function openSystemSettings(){
   }
  }
  function renderPower(){const s=snapshot?.settings||{},c=snapshot?.player_control||{},on=s.player_enabled!==false;const b=$('jukeboxPowerBtn');b.disabled=busy||!snapshot;b.textContent=on?'כבה נגן':'הפעל נגן';b.classList.toggle('warning',on);b.classList.toggle('primary',!on);$('jukeboxPowerStatus').textContent=!snapshot?'ממתין לשרת':!on?'הנגן כבוי':c.autoplay_blocked&&c.available?'נדרשת לחיצה חד־פעמית בטאבלט לאפשר שמע':!c.available?'הפעלה מוגדרת · ממתין לטאבלט':c.power===false?'ממתין לאישור הטאבלט':c.state==='playing'||c.state==='guest'?'הנגן פעיל · מתנגן':s.paused?'הנגן פעיל · מושהה':'הנגן פעיל';}
- function renderTransport(){const s=snapshot?.settings||{},playing=(snapshot?.orders||[]).find(o=>o.status==='playing'),control=snapshot?.player_control||{},count=(snapshot?.items||[]).filter(i=>i.playlist_id===s.active_playlist&&!i.archived_at).length,seedMode=(snapshot?.playlists||[]).some(p=>p.id===s.active_playlist&&p.is_temporary);$('jukeboxPauseBtn').textContent=s.paused?'▶ המשך':'⏸ השהה';$('jukeboxPauseBtn').disabled=busy||!snapshot||!s.enabled;const available=!busy&&s.enabled&&s.player_enabled!==false&&control.available===true&&count>0&&!playing;$('jukeboxPrevBtn').disabled=!available||(!seedMode&&count<2);$('jukeboxNextBtn').disabled=!available||(!seedMode&&count<2);$('jukeboxStopBtn').disabled=!available;$('jukeboxTransportNote').textContent=playing?'שיר לקוח מתנגן. דילוג ועצירה חסומים.':!control.available?'ממתין לדיווח מהטאבלט.':seedMode?'רקע מתמשך לפי השיר שנבחר.':count>0?'':'בחר שיר רקע ביוטיוב.';renderPower();}
- function render(s,force=false){if(!onPage())return;snapshot=s;snapshotAt=Date.now();$('jukeboxContent').classList.remove('hidden');const settings=s.settings||{},maintenance=Date.parse(settings.maintenance_until||'')>Date.now(),devices=s.devices||[],playing=(s.orders||[]).find(o=>o.status==='playing'),control=s.player_control||{},track=(s.items||[]).find(i=>i.id===control.item_id&&!i.archived_at),seed=(s.items||[]).find(i=>i.playlist_id===settings.active_playlist&&!i.archived_at);connection(s.player_control?.available===true);
+ function renderTransport(){const s=snapshot?.settings||{},playing=(snapshot?.orders||[]).find(o=>o.status==='playing'),control=snapshot?.player_control||{},count=Array.isArray(snapshot?.background_plan)?snapshot.background_plan.length:(snapshot?.items||[]).filter(i=>i.playlist_id===s.active_playlist&&!i.archived_at).length,seedMode=(snapshot?.playlists||[]).some(p=>p.id===s.active_playlist&&p.is_temporary);$('jukeboxPauseBtn').textContent=s.paused?'▶ המשך':'⏸ השהה';$('jukeboxPauseBtn').disabled=busy||!snapshot||!s.enabled;const available=!busy&&s.enabled&&s.player_enabled!==false&&control.available===true&&count>0&&!playing;$('jukeboxPrevBtn').disabled=!available||(!seedMode&&count<2);$('jukeboxNextBtn').disabled=!available||(!seedMode&&count<2);$('jukeboxStopBtn').disabled=!available;$('jukeboxTransportNote').textContent=playing?'שיר לקוח מתנגן. דילוג ועצירה חסומים.':!control.available?'ממתין לדיווח מהטאבלט.':seedMode?'רקע מתמשך לפי השיר שנבחר.':count>0?'':'בחר שיר רקע ביוטיוב.';renderPower();}
+ function render(s,force=false){if(!onPage())return;snapshot=s;snapshotAt=Date.now();$('jukeboxContent').classList.remove('hidden');const settings=s.settings||{},maintenance=Date.parse(settings.maintenance_until||'')>Date.now(),devices=s.devices||[],playing=(s.orders||[]).find(o=>o.status==='playing'),control=s.player_control||{},track=(s.background_plan||s.items||[]).find(i=>i.id===control.item_id&&!i.archived_at),seed=(s.background_plan||s.items||[]).find(i=>i.playlist_id===settings.active_playlist&&!i.archived_at);connection(s.player_control?.available===true);
   keyConfigured=s.youtube_configured===true;keyImportPending=s.youtube_import_pending===true;if(advancedOpen)$('jukeboxKeyStatus').textContent=keyStatus();renderSale();
   if(selectedCustomer&&!state.customers.some(c=>c.id===selectedCustomer.id&&c.active))setCustomer(null);
   const actual=control.available&&control.state!=='idle'&&track;
@@ -273,7 +282,44 @@ function openSystemSettings(){
  function renderTracks(tracks){const host=$('jukeboxSearchResults');host.replaceChildren();for(const t of tracks){const item=node('button',undefined,'jukebox-track');item.type='button';item.dataset.jbAction='';item.disabled=busy;item.setAttribute('aria-label','נגן כרקע: '+t.title);if(t.thumbnail){const img=node('img');img.src=t.thumbnail;img.alt='';img.loading='lazy';item.append(img);}else{item.append(node('span','♪','jukebox-track-placeholder'));}const text=node('span',undefined,'jukebox-track-text');text.append(node('strong',t.title),node('small',[t.channel,t.duration?fmt(t.duration):''].filter(Boolean).join(' · ')));item.append(text,node('span','+','jukebox-track-plus'));item.addEventListener('click',()=>playBackground(t));host.append(item);}$('jukeboxSearchStatus').textContent=tracks.length?'בחר שיר לרקע.':'לא נמצאו תוצאות.';}
  function scheduleSearch(){stopSearch();const query=$('jukeboxSearchQuery').value.trim();$('jukeboxSearchResults').replaceChildren();if(query.length<2){$('jukeboxSearchStatus').textContent='הקלד לפחות שתי אותיות.';return;}$('jukeboxSearchStatus').textContent='מחפש…';searchTimer=setTimeout(searchYoutube,850);}
  async function searchYoutube(){if(!onPage())return;stopSearch();const query=$('jukeboxSearchQuery').value.trim(),host=$('jukeboxSearchResults'),notice=$('jukeboxSearchStatus'),g=searchGeneration;host.replaceChildren();if(query.length<2){notice.textContent='יש להזין לפחות שתי אותיות.';return;}const cacheKey=query.toLocaleLowerCase();if(searchCache.has(cacheKey)){renderTracks(searchCache.get(cacheKey));return;}notice.textContent='מחפש…';const controller=new AbortController();searchAbort=controller;const timer=setTimeout(()=>controller.abort(),15000);try{if(!apiKey){const config=await api('snapshot',{youtube_key:true});if(!onPage()||g!==searchGeneration)return;apiKey=config?.key||'';}if(!apiKey){notice.textContent='הגדר מפתח YouTube בהגדרות מתקדמות.';return;}const params=new URLSearchParams({part:'snippet',type:'video',videoEmbeddable:'true',videoSyndicated:'true',maxResults:'12',q:query,key:apiKey});const response=await fetch('https://www.googleapis.com/youtube/v3/search?'+params,{cache:'no-store',signal:controller.signal});if(!response.ok)throw Error('YouTube '+response.status);const result=await response.json();const found=(result.items||[]).filter(x=>/^[A-Za-z0-9_-]{11}$/.test(x.id?.videoId||'')&&x.snippet?.title);let details=[];if(found.length){const d=await fetch('https://www.googleapis.com/youtube/v3/videos?'+new URLSearchParams({part:'contentDetails,status',id:found.map(x=>x.id.videoId).join(','),key:apiKey}),{signal:controller.signal,cache:'no-store'});if(!d.ok)throw Error('YouTube '+d.status);details=(await d.json()).items||[];}if(!onPage()||g!==searchGeneration)return;const tracks=found.map(x=>{const detail=details.find(d=>d.id===x.id.videoId);return {id:x.id.videoId,title:decodeTitle(x.snippet.title).slice(0,300),channel:decodeTitle(x.snippet.channelTitle),thumbnail:x.snippet.thumbnails?.medium?.url||x.snippet.thumbnails?.default?.url||'',duration:isoSeconds(detail?.contentDetails?.duration),embeddable:detail?.status?.embeddable===true};}).filter(t=>t.embeddable&&t.duration>0);if(searchCache.size>=30)searchCache.delete(searchCache.keys().next().value);searchCache.set(cacheKey,tracks);renderTracks(tracks);}catch{if(onPage()&&g===searchGeneration)notice.textContent='החיפוש נכשל. בדוק את מפתח YouTube, הרשאות האתר והמכסה.';}finally{clearTimeout(timer);if(searchAbort===controller)searchAbort=null;}}
- async function playBackground(track){if(!onPage()||busy||!await ask('בחירת מוזיקת רקע','להפעיל את השיר כמוזיקת רקע?',track))return;if(!onPage()||busy)return;hideMusicKeyboard();await run(async()=>{await api('configure',{background_seed:{video_id:track.id,title:track.title,channel:track.channel||''}});previewSignature='';$('jukeboxBackgroundPreview').replaceChildren();$('jukeboxBackgroundPreviewStatus').textContent='ממתין לפלייליסט החדש מהטאבלט.';stopSearch();$('jukeboxSearchResults').replaceChildren();$('jukeboxSearchQuery').value='';$('jukeboxSearchStatus').textContent='נבחר שיר רקע. ההמשך יגיע מפלייליסט YouTube ציבורי מתאים, לאחר סיום תור הלקוחות.';});}
+ function cleanBackgroundTracks(ids,details,seedId){
+  const seen=new Set([seedId]),byId=new Map(details.map(v=>[v.id,v])),out=[];
+  for(const id of ids){if(seen.has(id))continue;seen.add(id);const v=byId.get(id),duration=isoSeconds(v?.contentDetails?.duration);if(!/^[A-Za-z0-9_-]{11}$/.test(id)||!v?.status?.embeddable||v.snippet?.categoryId!=='10'||duration<1||duration>1800)continue;
+   const title=decodeTitle(v.snippet.title||'').trim().slice(0,300);if(!title)continue;
+   out.push({video_id:id,title,channel:decodeTitle(v.snippet.channelTitle||'').slice(0,150),duration});if(out.length>=30)break;
+  }return out;
+ }
+ async function createBackgroundTracks(seed,expected){
+  const ensure=()=>{if(!onPage()||epoch!==expected)throw Error('owner_required');};
+  if(!apiKey){const c=await api('snapshot',{youtube_key:true});ensure();apiKey=c?.key||'';}
+  if(!apiKey)throw Error('playlist_generation_failed');
+  const get=async(endpoint,params)=>{ensure();const ctl=new AbortController();requests.add(ctl);const timer=setTimeout(()=>ctl.abort(),12000);try{const response=await fetch('https://www.googleapis.com/youtube/v3/'+endpoint+'?'+new URLSearchParams({...params,key:apiKey}),{cache:'no-store',signal:ctl.signal});if(!response.ok)throw Error('playlist_generation_failed');const data=await response.json();ensure();return data;}finally{clearTimeout(timer);requests.delete(ctl);}};
+  const title=String(seed.title||'').replace(/\([^)]*(official|video|audio|lyrics)[^)]*\)/gi,'').replace(/\[[^\]]*(official|video|audio|lyrics)[^\]]*\]/gi,'').trim();
+  const parts=title.split(/\s+-\s+/),channel=String(seed.channel||'').replace(/\s*-\s*Topic$/i,'').replace(/VEVO$/i,'').trim(),artist=parts.length>1?parts[0]:channel||title;
+  const details=async(ids)=>{const unique=[...new Set(ids)].filter(x=>/^[A-Za-z0-9_-]{11}$/.test(x)).slice(0,50);if(!unique.length)return [];return (await get('videos',{part:'snippet,contentDetails,status',id:unique.join(',')})).items||[];};
+  let best=[];
+  try{
+   const found=await get('search',{part:'snippet',type:'playlist',q:artist+' '+title+' music mix playlist',maxResults:'8'});
+   for(const x of (found.items||[]).slice(0,3)){
+    const pid=x.id?.playlistId;if(!pid)continue;const pl=await get('playlistItems',{part:'contentDetails',playlistId:pid,maxResults:'50'}),ids=(pl.items||[]).map(v=>v.contentDetails?.videoId).filter(Boolean),i=ids.indexOf(seed.id),ordered=i>=0?[...ids.slice(i+1),...ids.slice(0,i)]:ids;
+    const tracks=cleanBackgroundTracks(ordered,await details(ordered),seed.id);if(tracks.length>best.length)best=tracks;if(tracks.length>=3)break;
+   }
+  }catch(e){ensure();}
+  if(best.length<3){
+   try{const found=await get('search',{part:'snippet',type:'video',videoCategoryId:'10',videoEmbeddable:'true',videoSyndicated:'true',q:artist+' '+title+' music',maxResults:'25'}),ids=(found.items||[]).map(v=>v.id?.videoId).filter(Boolean);const extra=cleanBackgroundTracks(ids,await details(ids),seed.id);const seen=new Set(best.map(x=>x.video_id));for(const t of extra)if(!seen.has(t.video_id)){best.push(t);seen.add(t.video_id);}}catch(e){ensure();}
+  }
+  ensure();if(!best.length)throw Error('playlist_generation_failed');return best.slice(0,30);
+ }
+ async function playBackground(track){
+  if(!onPage()||busy||!await ask('בחירת מוזיקת רקע','להפעיל את השיר וליצור פלייליסט רקע בקופה?',track))return;if(!onPage()||busy)return;hideMusicKeyboard();
+  const e=epoch;await run(async()=>{
+   $('jukeboxSearchStatus').textContent='יוצר פלייליסט רקע בקופה…';
+   let tracks;try{tracks=await createBackgroundTracks(track,e);}catch(err){if(e===epoch&&onPage())$('jukeboxSearchStatus').textContent='לא ניתן ליצור פלייליסט. הרשימה הקודמת נשמרה. בדוק חיבור ומכסת YouTube ונסה שוב.';throw err;}
+   if(e!==epoch||!onPage())return;
+   await api('configure',{background_seed:{video_id:track.id,title:track.title,channel:track.channel||'',duration:Math.floor(track.duration||0),tracks}});
+   previewSignature='';stopSearch();$('jukeboxSearchResults').replaceChildren();$('jukeboxSearchQuery').value='';$('jukeboxSearchStatus').textContent='נבחר שיר רקע · נוצרו '+tracks.length+' שירים נוספים בקופה.';
+  });
+ }
 
  const musicKeyboardRows={he:['קראטוןםפ','שדגכעיחלךף','זסבהנמצתץ'],en:['qwertyuiop','asdfghjkl','zxcvbnm']};
  let musicKeyboardLang='en';
