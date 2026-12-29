@@ -1990,3 +1990,20 @@ dialog#archiveManagerModal::backdrop{background:rgba(2,6,9,.68)}
 #jukeboxPage .jukebox-preview-track{cursor:default;min-height:47px;padding:4px 6px}
 #jukeboxPage .jukebox-preview-track img{width:45px;height:34px}
 #jukeboxPage .jukebox-preview-number{flex:none;min-width:22px;text-align:center;color:#d7ad73;font-size:12px;font-weight:650}
+
+/* V2.0.56 — product-demand report uses the existing report table and theme. */
+.product-demand-note{line-height:1.6;margin:8px 0;color:#e7cfac}
+.product-demand-table th,.product-demand-table td{white-space:normal;min-width:76px;vertical-align:middle}
+.product-demand-table th:first-child,.product-demand-table td:first-child{min-width:130px}
+.product-demand-table .demand-high{color:#a4e0ad;font-weight:700}
+.product-demand-table .demand-medium{color:#f4d482;font-weight:700}
+.product-demand-table .demand-low{color:#f5a8a2;font-weight:700}
+.product-demand-table .demand-unknown{color:#c1c0b9}
+@media print{
+ .product-demand-note:not(.hidden){display:block!important;color:#111!important;font-size:9pt}
+ .report-table:has(.product-demand-table){overflow:visible!important;max-height:none!important}
+ .product-demand-table{min-width:0!important;width:100%!important;table-layout:fixed;font-size:7.5pt}
+ .product-demand-table th,.product-demand-table td{color:#000!important;min-width:0!important;padding:3px!important;white-space:normal!important;overflow-wrap:anywhere}
+ .product-demand-table th:first-child,.product-demand-table td:first-child{width:12%}
+ .product-demand-table tr{break-inside:avoid}
+}

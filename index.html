@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.webmanifest?v=0.9.29">
   <link rel="icon" href="assets/app_icon_192.png?v=0.9.29">
   <link rel="apple-touch-icon" href="assets/app_icon_192.png?v=0.9.29">
-  <link rel="stylesheet" href="styles.css?v=2.0.55">
+  <link rel="stylesheet" href="styles.css?v=2.0.56">
 <style id="startupScreenCriticalStyle">
 /* Startup must be usable before styles.css and scripts have loaded. */
 #startupScreen{
@@ -248,7 +248,7 @@
           <p class="small-note">שינויים בלקוחות ובמשקאות: מי ביצע, מה שונה ומתי. זמין למנהלים בלבד.</p>
           <div class="scroll-table audit-table"><table class="data-table"><thead><tr><th>תאריך ושעה</th><th>מבצע</th><th>פריט/לקוח</th><th>שינוי</th><th>פרטים</th></tr></thead><tbody id="auditRows"></tbody></table></div>
         </div></section>
-      <section id="reportsPage" class="page"><div class="panel reports-panel"><div class="panel-head"><h2>דוחות וארכיון</h2><span id="reportAccessNote" class="small-note">כולל חיובים וזיכויים</span></div><div id="reportControls" class="report-controls"><label>מתאריך <input class="field report-original-field" id="fromDate" type="date"><button type="button" class="field report-picker-trigger" data-report-picker="fromDate" aria-haspopup="dialog" aria-label="בחירת תאריך"><span data-date-label="fromDate">בחר תאריך</span><span aria-hidden="true">▦</span></button></label><label>עד תאריך <input class="field report-original-field" id="toDate" type="date"><button type="button" class="field report-picker-trigger" data-report-picker="toDate" aria-haspopup="dialog" aria-label="בחירת תאריך"><span data-date-label="toDate">בחר תאריך</span><span aria-hidden="true">▦</span></button></label><label>לקוח <select class="field report-original-field" id="reportCustomer"><option value="">כל הלקוחות</option></select><button type="button" class="field report-picker-trigger" data-report-picker="reportCustomer" aria-haspopup="dialog" aria-label="בחירת לקוח">כל הלקוחות <span aria-hidden="true">⌄</span></button></label><label>סוג דוח <select class="field" id="reportType"><option value="movements">תנועות חיוב</option><option value="byCustomer">סיכום לפי לקוח</option><option value="byProduct">סיכום לפי משקה</option><option value="endDay">סגירת יום</option></select></label><button id="showReportBtn" class="button primary">הצג</button><button id="exportExcelBtn" class="button secondary">Excel</button><button id="exportCsvBtn" class="button secondary">CSV</button><button id="printBtn" class="button secondary">PDF / הדפסה</button></div><div class="employee-charge-report-entry"><button id="employeeChargeReportOpen" class="button secondary hidden" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="employeeChargeReportModal">חיובים על חשבון עובד</button></div><div class="report-summary" id="reportSummary"></div><div class="scroll-table report-table"><table class="data-table" id="reportTable"><thead id="reportHead"></thead><tbody id="reportBody"></tbody></table></div></div></section>
+      <section id="reportsPage" class="page"><div class="panel reports-panel"><div class="panel-head"><h2>דוחות וארכיון</h2><span id="reportAccessNote" class="small-note">כולל חיובים וזיכויים</span></div><div id="reportControls" class="report-controls"><label>מתאריך <input class="field report-original-field" id="fromDate" type="date"><button type="button" class="field report-picker-trigger" data-report-picker="fromDate" aria-haspopup="dialog" aria-label="בחירת תאריך"><span data-date-label="fromDate">בחר תאריך</span><span aria-hidden="true">▦</span></button></label><label>עד תאריך <input class="field report-original-field" id="toDate" type="date"><button type="button" class="field report-picker-trigger" data-report-picker="toDate" aria-haspopup="dialog" aria-label="בחירת תאריך"><span data-date-label="toDate">בחר תאריך</span><span aria-hidden="true">▦</span></button></label><label>לקוח <select class="field report-original-field" id="reportCustomer"><option value="">כל הלקוחות</option></select><button type="button" class="field report-picker-trigger" data-report-picker="reportCustomer" aria-haspopup="dialog" aria-label="בחירת לקוח">כל הלקוחות <span aria-hidden="true">⌄</span></button></label><label>סוג דוח <select class="field" id="reportType"><option value="movements">תנועות חיוב</option><option value="byCustomer">סיכום לפי לקוח</option><option value="byProduct">סיכום לפי משקה</option><option value="productDemand">דוח מוצרים וביקושים</option><option value="endDay">סגירת יום</option></select></label><label id="demandCategoryLabel" class="hidden">קטגוריה <select id="demandCategory" class="field"><option value="">כל הקטגוריות</option></select></label><label id="demandStatusLabel" class="hidden">סטטוס מוצר <select id="demandStatus" class="field"><option value="">כל המוצרים</option><option value="active">פעילים</option><option value="inactive">לא פעילים</option></select></label><label id="demandSortLabel" class="hidden">מיון <select id="demandSort" class="field"><option value="high">ביקוש גבוה לנמוך</option><option value="low">ביקוש נמוך לגבוה</option><option value="quantity">כמות מכירות</option><option value="name">שם המוצר</option></select></label><button id="showReportBtn" class="button primary">הצג</button><button id="exportExcelBtn" class="button secondary">Excel</button><button id="exportCsvBtn" class="button secondary">CSV</button><button id="printBtn" class="button secondary">PDF / הדפסה</button></div><div class="employee-charge-report-entry"><button id="employeeChargeReportOpen" class="button secondary hidden" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="employeeChargeReportModal">חיובים על חשבון עובד</button></div><p id="productDemandNote" class="small-note product-demand-note hidden" role="status"></p><div class="report-summary" id="reportSummary"></div><div class="scroll-table report-table"><table class="data-table" id="reportTable"><thead id="reportHead"></thead><tbody id="reportBody"></tbody></table></div></div></section>
       <section id="systemPage" class="page">
  <div class="system-console-v2032">
   <section class="panel system-settings-panel" aria-labelledby="systemSettingsTitle">
@@ -775,12 +775,13 @@
       <p id="driveRestoreProofMessage" class="small-note" role="status"></p>
     </div>
   </div>
-  <script src="db.js"></script><script src="remote.js?v=2.0.55"></script><script src="xlsx.js"></script><script src="updater.js?v=2.0.55"></script><script src="archive_admin.js?v=2.0.55"></script><script src="legacy_db_import.js?v=2.0.55"></script>
-<script src="backup_manager.js?v=2.0.55"></script>
-<script src="drive_backup.js?v=2.0.55"></script>
-<script src="qrcode.min.js?v=2.0.55"></script>
-<script src="draft_guard.js?v=2.0.55"></script>
-<script src="report_widgets.js?v=2.0.55"></script>
-<script src="jukebox_admin.js?v=2.0.55"></script>
-<script src="app.js?v=2.0.55"></script>
+  <script src="db.js"></script><script src="remote.js?v=2.0.56"></script><script src="xlsx.js"></script><script src="updater.js?v=2.0.56"></script><script src="archive_admin.js?v=2.0.56"></script><script src="legacy_db_import.js?v=2.0.56"></script>
+<script src="backup_manager.js?v=2.0.56"></script>
+<script src="drive_backup.js?v=2.0.56"></script>
+<script src="qrcode.min.js?v=2.0.56"></script>
+<script src="draft_guard.js?v=2.0.56"></script>
+<script src="report_widgets.js?v=2.0.56"></script>
+<script src="jukebox_admin.js?v=2.0.56"></script>
+<script src="product_demand.js?v=2.0.56"></script>
+<script src="app.js?v=2.0.56"></script>
 </body></html>
